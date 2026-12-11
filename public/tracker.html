@@ -18,6 +18,9 @@
       <div id="auth-box" class="flex items-center gap-2"></div>
     </header>
 
+    <!-- Error Banner (shows any DB/Auth issue immediately) -->
+    <div id="error-banner" class="hidden mt-4 p-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-sm text-rose-200"></div>
+
     <!-- Status Banner -->
     <div id="gst-alert" class="mt-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm"></div>
 
@@ -80,7 +83,7 @@
             <label class="block text-xs text-slate-400 mb-1">Client / Description</label>
             <input type="text" id="entry-note" placeholder="e.g., Wedding set or SaaS payout" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
           </div>
-          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-sm transition">
+          <button type="submit" id="btn-submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-sm transition">
             + Add Income
           </button>
         </div>
@@ -148,7 +151,7 @@
   <script>
     const SUPABASE_URL = 'https://wywsxzcgtldkejbqurbc.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
-    const hasSupabase = SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_');
+    const hasSupabase = SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.length > 20;
     const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
 
     let currentUser = null;
@@ -156,6 +159,17 @@
     document.getElementById('entry-date').valueAsDate = new Date();
 
     const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+
+    function showError(msg) {
+      const el = document.getElementById('error-banner');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = `Error: ${msg}`;
+      el.classList.remove('hidden');
+    }
 
     function getQuarterKey(dateStr) {
       const d = new Date(dateStr + 'T00:00:00');
@@ -188,17 +202,14 @@
     }
 
     function calc2026Taxes(netSelfEmp, t4Income, prov) {
-      // 2026 Self-Employed CPP & CPP2
       const cpp1Base = Math.max(0, Math.min(netSelfEmp, 74600) - 3500);
       const cpp1 = cpp1Base * 0.119;
       const cpp2Base = Math.max(0, Math.min(netSelfEmp, 85000) - 74600);
       const cpp2 = cpp2Base * 0.08;
       const totalCpp = cpp1 + cpp2;
 
-      // Employer-equivalent deduction (half base 9.9% + full 2% enhanced + full CPP2)
       const cppDeduction = (cpp1Base * 0.0695) + cpp2;
       const cppCreditBase = cpp1Base * 0.0495;
-
       const taxableIncome = Math.max(0, netSelfEmp + t4Income - cppDeduction);
 
       const fedBrackets = [
@@ -296,85 +307,159 @@
           <td class="py-2.5 text-slate-400">${e.client_or_note || '—'}</td>
           <td class="py-2.5 text-right font-medium">${fmt(e.gross_amount)}</td>
           <td class="py-2.5 text-right">
-            <button onclick="deleteEntry('${e.id || idx}')" class="text-xs text-rose-400 hover:underline">Delete</button>
+            <button type="button" data-delete-id="${e.id ?? idx}" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">Delete</button>
           </td>
         </tr>
       `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-500">No income logged yet. Add your first gig, e-Transfer, or Stripe payout above.</td></tr>`;
     }
 
     async function loadData() {
+      showError(null);
       if (sb && currentUser) {
-        const { data } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
-        if (data) entries = data;
+        const { data, error } = await sb
+          .from('income_entries')
+          .select('*')
+          .order('entry_date', { ascending: false });
+        if (error) {
+          showError(error.message);
+          return;
+        }
+        entries = data || [];
       }
       render();
     }
 
     document.getElementById('entry-form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      const row = {
-        entry_date: document.getElementById('entry-date').value,
-        source: document.getElementById('entry-source').value,
-        gross_amount: parseFloat(document.getElementById('entry-amount').value),
-        client_or_note: document.getElementById('entry-note').value.trim()
-      };
-      if (sb && currentUser) {
-        await sb.from('income_entries').insert([row]);
-        await loadData();
-      } else {
-        row.id = String(Date.now());
-        entries.push(row);
-        localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
-        render();
+      showError(null);
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const row = {
+          entry_date: document.getElementById('entry-date').value,
+          source: document.getElementById('entry-source').value,
+          gross_amount: parseFloat(document.getElementById('entry-amount').value),
+          client_or_note: document.getElementById('entry-note').value.trim() || null
+        };
+
+        if (sb && currentUser) {
+          const { error } = await sb
+            .from('income_entries')
+            .insert([{ ...row, user_id: currentUser.id }]);
+          if (error) {
+            showError(error.message);
+            return;
+          }
+          await loadData();
+        } else {
+          row.id = String(Date.now());
+          entries.push(row);
+          localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
+          render();
+        }
+
+        document.getElementById('entry-amount').value = '';
+        document.getElementById('entry-note').value = '';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Add Income';
       }
-      document.getElementById('entry-amount').value = '';
-      document.getElementById('entry-note').value = '';
     });
 
-    window.deleteEntry = async (id) => {
+    document.getElementById('ledger-body').addEventListener('click', async (ev) => {
+      const btn = ev.target.closest('[data-delete-id]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-delete-id');
+      showError(null);
+      btn.disabled = true;
+      btn.textContent = '...';
+
       if (sb && currentUser) {
-        await sb.from('income_entries').delete().eq('id', id);
+        const { error } = await sb
+          .from('income_entries')
+          .delete()
+          .eq('id', id);
+        if (error) {
+          showError(error.message);
+          btn.disabled = false;
+          btn.textContent = 'Delete';
+          return;
+        }
         await loadData();
       } else {
-        entries = entries.filter((e, i) => String(e.id || i) !== String(id));
+        entries = entries.filter((e, i) => String(e.id ?? i) !== String(id));
         localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
         render();
       }
-    };
+    });
 
     ['cfg-province', 'cfg-expense', 'cfg-t4'].forEach(id => {
       document.getElementById(id).addEventListener('input', render);
     });
 
-    async function initAuth() {
+    function updateAuthUI() {
       const box = document.getElementById('auth-box');
       const badge = document.getElementById('mode-badge');
+
       if (!sb) {
-        box.innerHTML = `<span class="text-xs text-slate-400">Add Supabase keys in code to enable cloud sync</span>`;
+        box.innerHTML = `<span class="text-xs text-slate-400">Local Mode</span>`;
         render();
         return;
       }
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
+
       if (currentUser) {
         badge.textContent = `Cloud Synced (${currentUser.email})`;
         badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
-        box.innerHTML = `<button id="btn-logout" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg">Sign Out</button>`;
-        document.getElementById('btn-logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
-        await loadData();
+        box.innerHTML = `<button type="button" id="btn-logout" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg cursor-pointer">Sign Out</button>`;
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+          try {
+            await sb.auth.signOut();
+          } finally {
+            window.location.href = window.location.pathname;
+          }
+        });
+        loadData();
       } else {
+        badge.textContent = 'Demo Mode (Local)';
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
         box.innerHTML = `
           <input id="login-email" type="email" placeholder="you@email.com" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
-          <button id="btn-login" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs">Send Magic Link</button>
+          <button type="button" id="btn-login" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Send Magic Link</button>
         `;
-        document.getElementById('btn-login').onclick = async () => {
+        document.getElementById('btn-login').addEventListener('click', async () => {
           const email = document.getElementById('login-email').value.trim();
           if (!email) return;
-          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
-          alert(error ? error.message : 'Check your email for the magic sign-in link!');
-        };
+          const redirectUrl = `${window.location.origin}${window.location.pathname}`;
+          const { error } = await sb.auth.signInWithOtp({
+            email,
+            options: { emailRedirectTo: redirectUrl }
+          });
+          if (error) showError(error.message);
+          else alert('Check your email for the magic sign-in link!');
+        });
+        entries = JSON.parse(localStorage.getItem('jcw_demo_entries') || '[]');
         render();
       }
+    }
+
+    async function initAuth() {
+      if (!sb) {
+        updateAuthUI();
+        return;
+      }
+      if (window.location.hash) {
+        history.replaceState(null, '', window.location.pathname);
+      }
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      updateAuthUI();
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        currentUser = session?.user || null;
+        updateAuthUI();
+      });
     }
 
     initAuth();

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canadian Freelancer Tax & $30k GST Tracker | Jun Creative Works</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div class="max-w-5xl mx-auto px-4 py-8">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Jun Creative Works</p>
+        <h1 class="text-2xl font-bold mt-1">Canadian Freelancer Tax & $30k GST Tracker</h1>
+        <p class="text-sm text-slate-400">Rolling 4-quarter CRA small-supplier monitor + 2026 tax & CPP set-aside calculator</p>
+      </div>
+      <div id="auth-box" class="flex items-center gap-2"></div>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="gst-alert" class="mt-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm"></div>
+
+    <!-- Top KPI Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Rolling 4-Quarter Taxable</p>
+        <p id="kpi-rolling" class="text-2xl font-bold mt-1">$0.00</p>
+        <p id="kpi-remaining" class="text-xs text-emerald-400 mt-1">$30,000.00 remaining</p>
+        <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+          <div id="gst-bar" class="bg-emerald-500 h-2 transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Current Quarter (Single-Qtr Test)</p>
+        <p id="kpi-current-q" class="text-2xl font-bold mt-1">$0.00</p>
+        <p class="text-xs text-slate-400 mt-1">Limit: $30,000 in 1 quarter</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">2026 Est. Income Tax + CPP</p>
+        <p id="kpi-tax-total" class="text-2xl font-bold text-amber-400 mt-1">$0.00</p>
+        <p id="kpi-tax-split" class="text-xs text-slate-400 mt-1">Tax: $0 · CPP: $0</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <p class="text-xs text-slate-400">Recommended Set-Aside Rate</p>
+        <p id="kpi-setaside-pct" class="text-2xl font-bold text-sky-400 mt-1">0.0%</p>
+        <p class="text-xs text-slate-400 mt-1">Move to tax savings per payout</p>
+      </div>
+    </section>
+
+    <!-- Settings & Add Income -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+      <form id="entry-form" class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <h2 class="font-semibold text-lg">Log Income Entry</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Date</label>
+            <input type="date" id="entry-date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Source</label>
+            <select id="entry-source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+              <option>Gigs / Events</option>
+              <option>e-Transfer</option>
+              <option>Stripe</option>
+              <option>Cash / Busking</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Gross Amount (CAD)</label>
+            <input type="number" id="entry-amount" step="0.01" min="0" placeholder="275.00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <div class="sm:col-span-2">
+            <label class="block text-xs text-slate-400 mb-1">Client / Description</label>
+            <input type="text" id="entry-note" placeholder="e.g., Wedding set or SaaS payout" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-sm transition">
+            + Add Income
+          </button>
+        </div>
+      </form>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <h2 class="font-semibold text-lg">2026 Tax Assumptions</h2>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Province / Territory</label>
+          <select id="cfg-province" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
+            <option value="AB" selected>Alberta (5% GST)</option>
+            <option value="BC">British Columbia (5% GST)</option>
+            <option value="ON">Ontario (13% HST)</option>
+            <option value="SK">Saskatchewan (5% GST)</option>
+            <option value="MB">Manitoba (5% GST)</option>
+            <option value="NS">Nova Scotia (14% HST)</option>
+            <option value="NB">New Brunswick (15% HST)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Est. Deductible Expense %</label>
+          <input type="number" id="cfg-expense" value="15" min="0" max="90" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Other T4 Employment Income ($)</label>
+          <input type="number" id="cfg-t4" value="0" min="0" step="500" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Quarter Breakdown & Ledger -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="font-semibold text-lg mb-3">Last 4 Calendar Quarters</h2>
+        <div id="quarter-list" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-lg">Income Ledger</h2>
+          <span id="mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Demo Mode (Local)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2">Date</th>
+                <th class="py-2">Source</th>
+                <th class="py-2">Note</th>
+                <th class="py-2 text-right">Amount</th>
+                <th class="py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body" class="divide-y divide-slate-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-10 pt-4 border-t border-slate-800 text-xs text-slate-500">
+      Estimates only — not formal tax or legal advice. Built by Jun Creative Works (Calgary, AB).
+    </footer>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_PUBLISHABLE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+    const hasSupabase = SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.startsWith('sb_');
+    const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+
+    let currentUser = null;
+    let entries = JSON.parse(localStorage.getItem('jcw_demo_entries') || '[]');
+    document.getElementById('entry-date').valueAsDate = new Date();
+
+    const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+
+    function getQuarterKey(dateStr) {
+      const d = new Date(dateStr + 'T00:00:00');
+      const q = Math.floor(d.getMonth() / 3) + 1;
+      return `${d.getFullYear()}-Q${q}`;
+    }
+
+    function getLastFourQuarters() {
+      const now = new Date();
+      let y = now.getFullYear();
+      let q = Math.floor(now.getMonth() / 3) + 1;
+      const list = [];
+      for (let i = 0; i < 4; i++) {
+        list.unshift(`${y}-Q${q}`);
+        q -= 1;
+        if (q === 0) { q = 4; y -= 1; }
+      }
+      return list;
+    }
+
+    function calcProgressive(taxable, brackets) {
+      let tax = 0, prev = 0;
+      for (const [limit, rate] of brackets) {
+        if (taxable > prev) {
+          tax += (Math.min(taxable, limit) - prev) * rate;
+          prev = limit;
+        }
+      }
+      return tax;
+    }
+
+    function calc2026Taxes(netSelfEmp, t4Income, prov) {
+      // 2026 Self-Employed CPP & CPP2
+      const cpp1Base = Math.max(0, Math.min(netSelfEmp, 74600) - 3500);
+      const cpp1 = cpp1Base * 0.119;
+      const cpp2Base = Math.max(0, Math.min(netSelfEmp, 85000) - 74600);
+      const cpp2 = cpp2Base * 0.08;
+      const totalCpp = cpp1 + cpp2;
+
+      // Employer-equivalent deduction (half base 9.9% + full 2% enhanced + full CPP2)
+      const cppDeduction = (cpp1Base * 0.0695) + cpp2;
+      const cppCreditBase = cpp1Base * 0.0495;
+
+      const taxableIncome = Math.max(0, netSelfEmp + t4Income - cppDeduction);
+
+      const fedBrackets = [
+        [58523, 0.14], [117045, 0.205], [181440, 0.26], [258482, 0.29], [Infinity, 0.33]
+      ];
+      const provBracketsMap = {
+        AB: [[61200, 0.08], [154259, 0.10], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]],
+        BC: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]],
+        ON: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]],
+        SK: [[54532, 0.105], [155805, 0.125], [Infinity, 0.145]],
+        MB: [[47564, 0.108], [101200, 0.1275], [Infinity, 0.174]],
+        NS: [[30995, 0.0879], [61991, 0.1495], [97417, 0.1667], [157124, 0.175], [Infinity, 0.21]],
+        NB: [[52333, 0.094], [104666, 0.14], [193861, 0.16], [Infinity, 0.195]]
+      };
+      const provBpaMap = { AB: 22769, BC: 13216, ON: 12989, SK: 19491, MB: 16206, NS: 11932, NB: 13664 };
+
+      const fedGross = calcProgressive(taxableIncome, fedBrackets);
+      const fedCredits = (16452 + cppCreditBase) * 0.14;
+      const fedTax = Math.max(0, fedGross - fedCredits);
+
+      const pBrackets = provBracketsMap[prov] || provBracketsMap.AB;
+      const pGross = calcProgressive(taxableIncome, pBrackets);
+      const pLowestRate = pBrackets[0][1];
+      const pCredits = ((provBpaMap[prov] || 15000) + cppCreditBase) * pLowestRate;
+      const provTax = Math.max(0, pGross - pCredits);
+
+      return { incomeTax: fedTax + provTax, cpp: totalCpp, total: fedTax + provTax + totalCpp };
+    }
+
+    function render() {
+      const quarters = getLastFourQuarters();
+      const currentQ = quarters[3];
+      const qTotals = Object.fromEntries(quarters.map(q => [q, 0]));
+
+      const currentYear = new Date().getFullYear();
+      let ytdGross = 0;
+
+      for (const e of entries) {
+        const amt = Number(e.gross_amount);
+        const qk = getQuarterKey(e.entry_date);
+        if (qTotals[qk] !== undefined) qTotals[qk] += amt;
+        if (e.entry_date.startsWith(String(currentYear))) ytdGross += amt;
+      }
+
+      const rollingTotal = Object.values(qTotals).reduce((a, b) => a + b, 0);
+      const currentQTotal = qTotals[currentQ] || 0;
+      const pct = Math.min(100, (rollingTotal / 30000) * 100);
+      const remaining = Math.max(0, 30000 - rollingTotal);
+
+      document.getElementById('kpi-rolling').textContent = fmt(rollingTotal);
+      document.getElementById('kpi-remaining').textContent = rollingTotal > 30000
+        ? 'Threshold exceeded — register within 29 days'
+        : `${fmt(remaining)} remaining before mandatory GST`;
+      document.getElementById('gst-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-current-q').textContent = fmt(currentQTotal);
+
+      const alertEl = document.getElementById('gst-alert');
+      if (currentQTotal > 30000) {
+        alertEl.className = 'mt-6 p-4 rounded-xl border border-rose-500/40 bg-rose-500/15 text-sm text-rose-200';
+        alertEl.innerHTML = `<strong>Single-Quarter Limit Exceeded (${fmt(currentQTotal)} in ${currentQ}):</strong> You ceased to be a small supplier on the sale that crossed $30,000. Charge GST/HST immediately and register within 29 days.`;
+      } else if (rollingTotal > 30000) {
+        alertEl.className = 'mt-6 p-4 rounded-xl border border-amber-500/40 bg-amber-500/15 text-sm text-amber-200';
+        alertEl.innerHTML = `<strong>Rolling 4-Quarter Limit Exceeded (${fmt(rollingTotal)}):</strong> You remain a small supplier until the end of the month following the quarter you crossed $30,000, then must register within 29 days of your next sale.`;
+      } else if (rollingTotal >= 24000) {
+        alertEl.className = 'mt-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm text-amber-200';
+        alertEl.innerHTML = `<strong>Approaching $30,000 Threshold (${pct.toFixed(1)}% used):</strong> Only ${fmt(remaining)} left in your rolling 4-quarter window. Prepare your CRA Business Number registration.`;
+      } else {
+        alertEl.className = 'mt-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm text-emerald-200';
+        alertEl.innerHTML = `<strong>Small Supplier Status Active (${pct.toFixed(1)}% of $30,000):</strong> No mandatory GST/HST registration required yet.`;
+      }
+
+      const expRatio = (Number(document.getElementById('cfg-expense').value) || 0) / 100;
+      const t4 = Number(document.getElementById('cfg-t4').value) || 0;
+      const prov = document.getElementById('cfg-province').value;
+      const netSelfEmp = ytdGross * (1 - expRatio);
+      const taxes = calc2026Taxes(netSelfEmp, t4, prov);
+
+      document.getElementById('kpi-tax-total').textContent = fmt(taxes.total);
+      document.getElementById('kpi-tax-split').textContent = `Tax: ${fmt(taxes.incomeTax)} · CPP: ${fmt(taxes.cpp)}`;
+      const setAsidePct = ytdGross > 0 ? (taxes.total / ytdGross) * 100 : 0;
+      document.getElementById('kpi-setaside-pct').textContent = `${setAsidePct.toFixed(1)}%`;
+
+      document.getElementById('quarter-list').innerHTML = quarters.map(q => `
+        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg">
+          <span class="font-medium ${q === currentQ ? 'text-emerald-400' : 'text-slate-300'}">${q}${q === currentQ ? ' (Current)' : ''}</span>
+          <span class="font-semibold">${fmt(qTotals[q])}</span>
+        </div>
+      `).join('');
+
+      const sorted = [...entries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+      document.getElementById('ledger-body').innerHTML = sorted.length ? sorted.map((e, idx) => `
+        <tr>
+          <td class="py-2.5 text-slate-300">${e.entry_date}</td>
+          <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs">${e.source}</span></td>
+          <td class="py-2.5 text-slate-400">${e.client_or_note || '—'}</td>
+          <td class="py-2.5 text-right font-medium">${fmt(e.gross_amount)}</td>
+          <td class="py-2.5 text-right">
+            <button onclick="deleteEntry('${e.id || idx}')" class="text-xs text-rose-400 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-500">No income logged yet. Add your first gig, e-Transfer, or Stripe payout above.</td></tr>`;
+    }
+
+    async function loadData() {
+      if (sb && currentUser) {
+        const { data } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
+        if (data) entries = data;
+      }
+      render();
+    }
+
+    document.getElementById('entry-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const row = {
+        entry_date: document.getElementById('entry-date').value,
+        source: document.getElementById('entry-source').value,
+        gross_amount: parseFloat(document.getElementById('entry-amount').value),
+        client_or_note: document.getElementById('entry-note').value.trim()
+      };
+      if (sb && currentUser) {
+        await sb.from('income_entries').insert([row]);
+        await loadData();
+      } else {
+        row.id = String(Date.now());
+        entries.push(row);
+        localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
+        render();
+      }
+      document.getElementById('entry-amount').value = '';
+      document.getElementById('entry-note').value = '';
+    });
+
+    window.deleteEntry = async (id) => {
+      if (sb && currentUser) {
+        await sb.from('income_entries').delete().eq('id', id);
+        await loadData();
+      } else {
+        entries = entries.filter((e, i) => String(e.id || i) !== String(id));
+        localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
+        render();
+      }
+    };
+
+    ['cfg-province', 'cfg-expense', 'cfg-t4'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+    });
+
+    async function initAuth() {
+      const box = document.getElementById('auth-box');
+      const badge = document.getElementById('mode-badge');
+      if (!sb) {
+        box.innerHTML = `<span class="text-xs text-slate-400">Add Supabase keys in code to enable cloud sync</span>`;
+        render();
+        return;
+      }
+      const { data: { session } } = await sb.auth.getSession();
+      currentUser = session?.user || null;
+      if (currentUser) {
+        badge.textContent = `Cloud Synced (${currentUser.email})`;
+        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
+        box.innerHTML = `<button id="btn-logout" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg">Sign Out</button>`;
+        document.getElementById('btn-logout').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+        await loadData();
+      } else {
+        box.innerHTML = `
+          <input id="login-email" type="email" placeholder="you@email.com" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
+          <button id="btn-login" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs">Send Magic Link</button>
+        `;
+        document.getElementById('btn-login').onclick = async () => {
+          const email = document.getElementById('login-email').value.trim();
+          if (!email) return;
+          const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: window.location.href } });
+          alert(error ? error.message : 'Check your email for the magic sign-in link!');
+        };
+        render();
+      }
+    }
+
+    initAuth();
+  </script>
+</body>
+</html>

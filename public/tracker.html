@@ -3,466 +3,575 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canadian Freelancer Tax & $30k GST Tracker | Jun Creative Works</title>
+  <title>2026 Canadian Freelancer Tax & $30k GST Tracker — Jun Creative Works</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen">
-  <div class="max-w-5xl mx-auto px-4 py-8">
-    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-6">
-      <div>
-        <p class="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Jun Creative Works</p>
-        <h1 class="text-2xl font-bold mt-1">Canadian Freelancer Tax & $30k GST Tracker</h1>
-        <p class="text-sm text-slate-400">Rolling 4-quarter CRA small-supplier monitor + 2026 tax & CPP set-aside calculator</p>
-      </div>
-      <div id="auth-box" class="flex items-center gap-2"></div>
-    </header>
+<body class="bg-slate-50 text-slate-900 antialiased">
 
-    <!-- Error Banner (shows any DB/Auth issue immediately) -->
-    <div id="error-banner" class="hidden mt-4 p-3 rounded-xl border border-rose-500/40 bg-rose-500/15 text-sm text-rose-200"></div>
-
-    <!-- Status Banner -->
-    <div id="gst-alert" class="mt-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm"></div>
-
-    <!-- Top KPI Cards -->
-    <section class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Rolling 4-Quarter Taxable</p>
-        <p id="kpi-rolling" class="text-2xl font-bold mt-1">$0.00</p>
-        <p id="kpi-remaining" class="text-xs text-emerald-400 mt-1">$30,000.00 remaining</p>
-        <div class="w-full bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
-          <div id="gst-bar" class="bg-emerald-500 h-2 transition-all" style="width: 0%"></div>
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white">J</a>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-slate-900 sm:text-base">Canadian Freelancer Tax & $30k GST Tracker</h1>
+          <p class="text-xs text-slate-500">2026 CRA Small-Supplier & Set-Aside Dashboard</p>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Current Quarter (Single-Qtr Test)</p>
-        <p id="kpi-current-q" class="text-2xl font-bold mt-1">$0.00</p>
-        <p class="text-xs text-slate-400 mt-1">Limit: $30,000 in 1 quarter</p>
+      <!-- Auth Status / Controls -->
+      <div class="flex items-center gap-2">
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+          <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span id="syncText">Local Mode</span>
+        </span>
+        <button id="authBtn" onclick="openAuthModal()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          Sign In to Sync
+        </button>
+        <button id="signOutBtn" onclick="signOut()" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="mb-5 hidden items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      <span id="errorText"></span>
+      <button onclick="hideError()" class="ml-4 font-bold text-red-500 hover:text-red-700">✕</button>
+    </div>
+
+    <!-- Province Selector & Actions Row -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <label for="provinceSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Province:</label>
+        <select id="provinceSelect" onchange="handleProvinceChange()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-slate-900 focus:outline-none">
+          <option value="AB">Alberta (AB)</option>
+          <option value="BC">British Columbia (BC)</option>
+          <option value="ON">Ontario (ON)</option>
+          <option value="QC">Quebec (QC)</option>
+          <option value="MB">Manitoba (MB)</option>
+          <option value="SK">Saskatchewan (SK)</option>
+          <option value="NS">Nova Scotia (NS)</option>
+          <option value="NB">New Brunswick (NB)</option>
+          <option value="NL">Newfoundland & Labrador (NL)</option>
+          <option value="PE">Prince Edward Island (PE)</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+          ↓ Export CSV (T2125)
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Gross YTD -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">2026 Gross Income</p>
+        <p id="kpiGross" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">$0.00</p>
+        <p id="kpiCount" class="mt-1 text-xs text-slate-500">0 entries logged</p>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">2026 Est. Income Tax + CPP</p>
-        <p id="kpi-tax-total" class="text-2xl font-bold text-amber-400 mt-1">$0.00</p>
-        <p id="kpi-tax-split" class="text-xs text-slate-400 mt-1">Tax: $0 · CPP: $0</p>
+      <!-- Total Set-Aside (Fed + Prov + CPP) -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">2026 Est. Tax + CPP</p>
+        <p id="kpiTotalTax" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">$0.00</p>
+        <p id="kpiTaxSplit" class="mt-1 text-xs text-slate-500">Fed $0 · Prov $0 · CPP $0</p>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <p class="text-xs text-slate-400">Recommended Set-Aside Rate</p>
-        <p id="kpi-setaside-pct" class="text-2xl font-bold text-sky-400 mt-1">0.0%</p>
-        <p class="text-xs text-slate-400 mt-1">Move to tax savings per payout</p>
+      <!-- Est. Take-Home -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Est. Net Take-Home</p>
+        <p id="kpiNet" class="mt-2 text-2xl font-bold tracking-tight text-emerald-700">$0.00</p>
+        <p id="kpiEffRate" class="mt-1 text-xs text-slate-500">Effective rate: 0.0%</p>
+      </div>
+
+      <!-- CRA $30k Rolling 4Q -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rolling 4Q Taxable</p>
+          <span id="gstStatusPill" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Under $30k</span>
+        </div>
+        <p id="kpiRolling4Q" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">$0.00</p>
+        <p id="kpiRemaining" class="mt-1 text-xs text-slate-500">$30,000.00 remaining</p>
       </div>
     </section>
 
-    <!-- Settings & Add Income -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-      <form id="entry-form" class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-        <h2 class="font-semibold text-lg">Log Income Entry</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+    <!-- CRA $30,000 GST Threshold Progress Bars -->
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-900">CRA $30,000 Small-Supplier Threshold Monitor</h2>
+        <span class="text-xs text-slate-500">Triggers if either bar exceeds $30,000</span>
+      </div>
+
+      <div class="mt-4 grid gap-5 md:grid-cols-2">
+        <!-- Rolling 4 Quarters -->
+        <div>
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-600">Last 4 Consecutive Quarters</span>
+            <span id="bar4QLabel" class="font-semibold text-slate-900">$0 / $30,000 (0%)</span>
+          </div>
+          <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div id="bar4QFill" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Current Single Quarter -->
+        <div>
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-600">Current Calendar Quarter</span>
+            <span id="bar1QLabel" class="font-semibold text-slate-900">$0 / $30,000 (0%)</span>
+          </div>
+          <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div id="bar1QFill" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Income Form + Ledger -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <!-- Add Income Form -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-1">
+        <h2 class="text-sm font-bold text-slate-900">Add Income Entry</h2>
+        <form id="incomeForm" onsubmit="addEntry(event)" class="mt-4 space-y-3.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Date</label>
-            <input type="date" id="entry-date" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-xs font-medium text-slate-600">Date</label>
+            <input id="entryDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Source</label>
-            <select id="entry-source" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-              <option>Gigs / Events</option>
-              <option>e-Transfer</option>
-              <option>Stripe</option>
-              <option>Cash / Busking</option>
-              <option>Other</option>
+            <label class="block text-xs font-medium text-slate-600">Source</label>
+            <select id="entrySource" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
+              <option value="Gigs / Events">Gigs / Events</option>
+              <option value="e-Transfer">e-Transfer</option>
+              <option value="Stripe">Stripe</option>
+              <option value="Cash / Busking">Cash / Busking</option>
+              <option value="Other">Other</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Gross Amount (CAD)</label>
-            <input type="number" id="entry-amount" step="0.01" min="0" placeholder="275.00" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-xs font-medium text-slate-600">Client or Note</label>
+            <input id="entryNote" type="text" placeholder="e.g., Wedding set, App Pro sub" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-          <div class="sm:col-span-2">
-            <label class="block text-xs text-slate-400 mb-1">Client / Description</label>
-            <input type="text" id="entry-note" placeholder="e.g., Wedding set or SaaS payout" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          <div>
+            <label class="block text-xs font-medium text-slate-600">Gross Amount (CAD)</label>
+            <input id="entryAmount" type="number" step="0.01" min="0" required placeholder="275.00" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
-          <button type="submit" id="btn-submit" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold rounded-lg px-4 py-2 text-sm transition">
+          <label class="flex items-center gap-2 pt-1 text-xs text-slate-600">
+            <input id="entryTaxable" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+            Counts toward CRA $30k taxable supply
+          </label>
+          <button type="submit" id="submitBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">
             + Add Income
           </button>
-        </div>
-      </form>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-        <h2 class="font-semibold text-lg">2026 Tax Assumptions</h2>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Province / Territory</label>
-          <select id="cfg-province" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
-            <option value="AB" selected>Alberta (5% GST)</option>
-            <option value="BC">British Columbia (5% GST)</option>
-            <option value="ON">Ontario (13% HST)</option>
-            <option value="SK">Saskatchewan (5% GST)</option>
-            <option value="MB">Manitoba (5% GST)</option>
-            <option value="NS">Nova Scotia (14% HST)</option>
-            <option value="NB">New Brunswick (15% HST)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Est. Deductible Expense %</label>
-          <input type="number" id="cfg-expense" value="15" min="0" max="90" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-400 mb-1">Other T4 Employment Income ($)</label>
-          <input type="number" id="cfg-t4" value="0" min="0" step="500" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
-        </div>
-      </div>
-    </section>
-
-    <!-- Quarter Breakdown & Ledger -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h2 class="font-semibold text-lg mb-3">Last 4 Calendar Quarters</h2>
-        <div id="quarter-list" class="space-y-2 text-sm"></div>
+        </form>
       </div>
 
-      <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-semibold text-lg">Income Ledger</h2>
-          <span id="mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Demo Mode (Local)</span>
+      <!-- Income Ledger Table -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900">Income Ledger</h2>
+          <span id="ledgerCount" class="text-xs text-slate-500">0 records</span>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="text-xs text-slate-400 border-b border-slate-800">
-              <tr>
-                <th class="py-2">Date</th>
-                <th class="py-2">Source</th>
-                <th class="py-2">Note</th>
-                <th class="py-2 text-right">Amount</th>
-                <th class="py-2 text-right">Action</th>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="pb-2.5 pr-3">Date</th>
+                <th class="pb-2.5 pr-3">Source</th>
+                <th class="pb-2.5 pr-3">Client / Note</th>
+                <th class="pb-2.5 pr-3 text-right">Amount</th>
+                <th class="pb-2.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody id="ledger-body" class="divide-y divide-slate-800/60"></tbody>
+            <tbody id="ledgerBody" class="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-xs text-slate-400">No entries yet. Add your first income record on the left.</td>
+              </tr>
+            </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <footer class="mt-10 pt-4 border-t border-slate-800 text-xs text-slate-500">
-      Estimates only — not formal tax or legal advice. Built by Jun Creative Works (Calgary, AB).
-    </footer>
+    <p class="mt-8 text-center text-xs text-slate-400">
+      Estimates only (2026 Federal, Provincial & Self-Employed CPP/CPP2). Not professional tax advice.
+    </p>
+  </main>
+
+  <!-- Magic Link Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Cloud Sync via Magic Link</h3>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-500">
+        Enter your email to receive a passwordless sign-in link. Your entries will sync securely to Supabase.
+      </p>
+      <form onsubmit="sendMagicLink(event)" class="mt-4 space-y-3">
+        <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
+        <button type="submit" id="magicBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
+          Send Magic Link
+        </button>
+      </form>
+      <p id="authMsg" class="mt-3 hidden text-xs font-medium text-emerald-700"></p>
+    </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://wywsxzcgtldkejbqurbc.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
-    const hasSupabase = SUPABASE_URL.startsWith('http') && SUPABASE_PUBLISHABLE_KEY.length > 20;
-    const sb = hasSupabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+    // =========================================================================
+    // 1. SUPABASE CONFIG — PASTE YOUR PROJECT URL & PUBLISHABLE KEY HERE
+    // =========================================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_KEY = 'YOUR_SUPABASE_PUBLISHABLE_KEY';
+
+    const supabaseConfigured = SUPABASE_URL.startsWith('https://') && !SUPABASE_KEY.startsWith('YOUR_');
+    const sb = supabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     let currentUser = null;
-    let entries = JSON.parse(localStorage.getItem('jcw_demo_entries') || '[]');
-    document.getElementById('entry-date').valueAsDate = new Date();
+    let entries = [];
+    const LOCAL_KEY = 'jcw_tax_tracker_entries_v1';
+    const PROV_KEY = 'jcw_tax_tracker_province_v1';
 
-    const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+    // =========================================================================
+    // 2. 2026 CANADIAN TAX & CPP ENGINE (FEDERAL + PROVINCIAL + CPP/CPP2)
+    // =========================================================================
+    const FED_2026 = {
+      bpa: 16452,
+      brackets: [
+        [58523, 0.14],
+        [117045, 0.205],
+        [181440, 0.26],
+        [258482, 0.29],
+        [Infinity, 0.33]
+      ]
+    };
 
-    function showError(msg) {
-      const el = document.getElementById('error-banner');
-      if (!msg) {
-        el.classList.add('hidden');
-        el.textContent = '';
-        return;
-      }
-      el.textContent = `Error: ${msg}`;
-      el.classList.remove('hidden');
-    }
+    const PROV_2026 = {
+      AB: { bpa: 22323, brackets: [[60000, 0.08], [151234, 0.10], [181481, 0.12], [241974, 0.13], [362961, 0.14], [Infinity, 0.15]] },
+      BC: { bpa: 12932, brackets: [[49279, 0.0506], [98560, 0.077], [113158, 0.105], [137407, 0.1229], [186306, 0.147], [259829, 0.168], [Infinity, 0.205]] },
+      ON: { bpa: 12747, brackets: [[52886, 0.0505], [105775, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+      QC: { bpa: 18571, brackets: [[53255, 0.14], [106495, 0.19], [129590, 0.24], [Infinity, 0.2575]] },
+      MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+      SK: { bpa: 19491, brackets: [[53463, 0.105], [152750, 0.125], [Infinity, 0.145]] },
+      NS: { bpa: 11744, brackets: [[30507, 0.0879], [61015, 0.1495], [95883, 0.1667], [154650, 0.175], [Infinity, 0.21]] },
+      NB: { bpa: 13396, brackets: [[51306, 0.094], [102614, 0.14], [190060, 0.16], [Infinity, 0.195]] },
+      NL: { bpa: 11067, brackets: [[44192, 0.087], [88382, 0.145], [157792, 0.158], [220910, 0.178], [282214, 0.198], [Infinity, 0.218]] },
+      PE: { bpa: 14650, brackets: [[33328, 0.095], [64656, 0.1347], [105000, 0.166], [140000, 0.1762], [Infinity, 0.1875]] }
+    };
 
-    function getQuarterKey(dateStr) {
-      const d = new Date(dateStr + 'T00:00:00');
-      const q = Math.floor(d.getMonth() / 3) + 1;
-      return `${d.getFullYear()}-Q${q}`;
-    }
-
-    function getLastFourQuarters() {
-      const now = new Date();
-      let y = now.getFullYear();
-      let q = Math.floor(now.getMonth() / 3) + 1;
-      const list = [];
-      for (let i = 0; i < 4; i++) {
-        list.unshift(`${y}-Q${q}`);
-        q -= 1;
-        if (q === 0) { q = 4; y -= 1; }
-      }
-      return list;
-    }
-
-    function calcProgressive(taxable, brackets) {
+    function calcBracketTax(income, brackets) {
+      if (income <= 0) return 0;
       let tax = 0, prev = 0;
       for (const [limit, rate] of brackets) {
-        if (taxable > prev) {
-          tax += (Math.min(taxable, limit) - prev) * rate;
+        if (income > prev) {
+          tax += (Math.min(income, limit) - prev) * rate;
           prev = limit;
         }
       }
       return tax;
     }
 
-    function calc2026Taxes(netSelfEmp, t4Income, prov) {
-      const cpp1Base = Math.max(0, Math.min(netSelfEmp, 74600) - 3500);
-      const cpp1 = cpp1Base * 0.119;
-      const cpp2Base = Math.max(0, Math.min(netSelfEmp, 85000) - 74600);
-      const cpp2 = cpp2Base * 0.08;
-      const totalCpp = cpp1 + cpp2;
+    function calc2026Taxes(grossIncome, province) {
+      if (grossIncome <= 0) return { fed: 0, prov: 0, cpp: 0, total: 0 };
 
-      const cppDeduction = (cpp1Base * 0.0695) + cpp2;
-      const cppCreditBase = cpp1Base * 0.0495;
-      const taxableIncome = Math.max(0, netSelfEmp + t4Income - cppDeduction);
+      // Self-employed CPP (2026: YMPE $74,600, YAMPE $85,000, Basic Exemption $3,500)
+      const cppBaseEarnings = Math.max(0, Math.min(grossIncome, 74600) - 3500);
+      const cpp1Total = cppBaseEarnings * 0.119; // 5.95% x 2
+      const cpp2Earnings = Math.max(0, Math.min(grossIncome, 85000) - 74600);
+      const cpp2Total = cpp2Earnings * 0.08; // 4.0% x 2
+      const totalCpp = cpp1Total + cpp2Total;
 
-      const fedBrackets = [
-        [58523, 0.14], [117045, 0.205], [181440, 0.26], [258482, 0.29], [Infinity, 0.33]
-      ];
-      const provBracketsMap = {
-        AB: [[61200, 0.08], [154259, 0.10], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]],
-        BC: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]],
-        ON: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]],
-        SK: [[54532, 0.105], [155805, 0.125], [Infinity, 0.145]],
-        MB: [[47564, 0.108], [101200, 0.1275], [Infinity, 0.174]],
-        NS: [[30995, 0.0879], [61991, 0.1495], [97417, 0.1667], [157124, 0.175], [Infinity, 0.21]],
-        NB: [[52333, 0.094], [104666, 0.14], [193861, 0.16], [Infinity, 0.195]]
-      };
-      const provBpaMap = { AB: 22769, BC: 13216, ON: 12989, SK: 19491, MB: 16206, NS: 11932, NB: 13664 };
+      // Deductions from taxable income (employer half + enhanced CPP portion)
+      const cppDeduction = (cpp1Total / 2) + (cppBaseEarnings * 0.01) + cpp2Total;
+      const taxableIncome = Math.max(0, grossIncome - cppDeduction);
 
-      const fedGross = calcProgressive(taxableIncome, fedBrackets);
-      const fedCredits = (16452 + cppCreditBase) * 0.14;
-      const fedTax = Math.max(0, fedGross - fedCredits);
+      // Base employee CPP credit (4.95%)
+      const baseCppCredit = cppBaseEarnings * 0.0495;
 
-      const pBrackets = provBracketsMap[prov] || provBracketsMap.AB;
-      const pGross = calcProgressive(taxableIncome, pBrackets);
-      const pLowestRate = pBrackets[0][1];
-      const pCredits = ((provBpaMap[prov] || 15000) + cppCreditBase) * pLowestRate;
-      const provTax = Math.max(0, pGross - pCredits);
+      // Federal Tax
+      const fedGross = calcBracketTax(taxableIncome, FED_2026.brackets);
+      const fedCredits = (FED_2026.bpa + baseCppCredit) * FED_2026.brackets[0][1];
+      const fed = Math.max(0, fedGross - fedCredits);
 
-      return { incomeTax: fedTax + provTax, cpp: totalCpp, total: fedTax + provTax + totalCpp };
+      // Provincial Tax
+      const pCfg = PROV_2026[province] || PROV_2026.AB;
+      const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
+      const provCredits = (pCfg.bpa + baseCppCredit) * pCfg.brackets[0][1];
+      const prov = Math.max(0, provGross - provCredits);
+
+      return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
     }
+
+    // =========================================================================
+    // 3. CRA $30k ROLLING 4-QUARTER & SINGLE-QUARTER MATH
+    // =========================================================================
+    function getQuarterBounds(date) {
+      const y = date.getFullYear();
+      const q = Math.floor(date.getMonth() / 3);
+      const qStart = new Date(y, q * 3, 1);
+      const qEnd = new Date(y, q * 3 + 3, 0, 23, 59, 59);
+      const rollingStart = new Date(y, q * 3 - 9, 1); // Current Q + previous 3 Qs = 4 Qs
+      return { qStart, qEnd, rollingStart };
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING & CSV EXPORT
+    // =========================================================================
+    const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
 
     function render() {
-      const quarters = getLastFourQuarters();
-      const currentQ = quarters[3];
-      const qTotals = Object.fromEntries(quarters.map(q => [q, 0]));
+      const prov = document.getElementById('provinceSelect').value;
+      const now = new Date();
+      const currentYear = now.getFullYear();
+      const { qStart, qEnd, rollingStart } = getQuarterBounds(now);
 
-      const currentYear = new Date().getFullYear();
-      let ytdGross = 0;
+      let grossYTD = 0, rolling4Q = 0, current1Q = 0;
 
-      for (const e of entries) {
-        const amt = Number(e.gross_amount);
-        const qk = getQuarterKey(e.entry_date);
-        if (qTotals[qk] !== undefined) qTotals[qk] += amt;
-        if (e.entry_date.startsWith(String(currentYear))) ytdGross += amt;
-      }
+      entries.forEach((e) => {
+        const d = new Date(e.entry_date + 'T00:00:00');
+        const amt = parseFloat(e.gross_amount) || 0;
+        if (d.getFullYear() === currentYear) grossYTD += amt;
+        if (e.is_taxable_supply) {
+          if (d >= rollingStart && d <= qEnd) rolling4Q += amt;
+          if (d >= qStart && d <= qEnd) current1Q += amt;
+        }
+      });
 
-      const rollingTotal = Object.values(qTotals).reduce((a, b) => a + b, 0);
-      const currentQTotal = qTotals[currentQ] || 0;
-      const pct = Math.min(100, (rollingTotal / 30000) * 100);
-      const remaining = Math.max(0, 30000 - rollingTotal);
+      const taxes = calc2026Taxes(grossYTD, prov);
+      const net = Math.max(0, grossYTD - taxes.total);
+      const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
 
-      document.getElementById('kpi-rolling').textContent = fmt(rollingTotal);
-      document.getElementById('kpi-remaining').textContent = rollingTotal > 30000
-        ? 'Threshold exceeded — register within 29 days'
-        : `${fmt(remaining)} remaining before mandatory GST`;
-      document.getElementById('gst-bar').style.width = `${pct}%`;
-      document.getElementById('kpi-current-q').textContent = fmt(currentQTotal);
+      // KPIs
+      document.getElementById('kpiGross').textContent = fmt(grossYTD);
+      document.getElementById('kpiCount').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} logged`;
+      document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
+      document.getElementById('kpiTaxSplit').textContent = `Fed ${fmt(taxes.fed)} · Prov ${fmt(taxes.prov)} · CPP ${fmt(taxes.cpp)}`;
+      document.getElementById('kpiNet').textContent = fmt(net);
+      document.getElementById('kpiEffRate').textContent = `Effective rate: ${effRate.toFixed(1)}%`;
+      document.getElementById('kpiRolling4Q').textContent = fmt(rolling4Q);
 
-      const alertEl = document.getElementById('gst-alert');
-      if (currentQTotal > 30000) {
-        alertEl.className = 'mt-6 p-4 rounded-xl border border-rose-500/40 bg-rose-500/15 text-sm text-rose-200';
-        alertEl.innerHTML = `<strong>Single-Quarter Limit Exceeded (${fmt(currentQTotal)} in ${currentQ}):</strong> You ceased to be a small supplier on the sale that crossed $30,000. Charge GST/HST immediately and register within 29 days.`;
-      } else if (rollingTotal > 30000) {
-        alertEl.className = 'mt-6 p-4 rounded-xl border border-amber-500/40 bg-amber-500/15 text-sm text-amber-200';
-        alertEl.innerHTML = `<strong>Rolling 4-Quarter Limit Exceeded (${fmt(rollingTotal)}):</strong> You remain a small supplier until the end of the month following the quarter you crossed $30,000, then must register within 29 days of your next sale.`;
-      } else if (rollingTotal >= 24000) {
-        alertEl.className = 'mt-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-sm text-amber-200';
-        alertEl.innerHTML = `<strong>Approaching $30,000 Threshold (${pct.toFixed(1)}% used):</strong> Only ${fmt(remaining)} left in your rolling 4-quarter window. Prepare your CRA Business Number registration.`;
+      const remaining = Math.max(0, 30000 - rolling4Q);
+      document.getElementById('kpiRemaining').textContent = remaining > 0 ? `${fmt(remaining)} remaining` : 'Threshold exceeded!';
+
+      // GST Status Pill
+      const pill = document.getElementById('gstStatusPill');
+      if (rolling4Q >= 30000 || current1Q >= 30000) {
+        pill.textContent = 'Register GST';
+        pill.className = 'rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700';
+      } else if (rolling4Q >= 24000) {
+        pill.textContent = 'Approaching $30k';
+        pill.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700';
       } else {
-        alertEl.className = 'mt-6 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-sm text-emerald-200';
-        alertEl.innerHTML = `<strong>Small Supplier Status Active (${pct.toFixed(1)}% of $30,000):</strong> No mandatory GST/HST registration required yet.`;
+        pill.textContent = 'Under $30k';
+        pill.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700';
       }
 
-      const expRatio = (Number(document.getElementById('cfg-expense').value) || 0) / 100;
-      const t4 = Number(document.getElementById('cfg-t4').value) || 0;
-      const prov = document.getElementById('cfg-province').value;
-      const netSelfEmp = ytdGross * (1 - expRatio);
-      const taxes = calc2026Taxes(netSelfEmp, t4, prov);
+      // Progress Bars
+      const pct4Q = Math.min(100, (rolling4Q / 30000) * 100);
+      const pct1Q = Math.min(100, (current1Q / 30000) * 100);
+      document.getElementById('bar4QLabel').textContent = `${fmt(rolling4Q)} / $30,000 (${pct4Q.toFixed(1)}%)`;
+      document.getElementById('bar4QFill').style.width = `${pct4Q}%`;
+      document.getElementById('bar4QFill').className = `h-full rounded-full transition-all duration-300 ${pct4Q >= 100 ? 'bg-red-500' : pct4Q >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
 
-      document.getElementById('kpi-tax-total').textContent = fmt(taxes.total);
-      document.getElementById('kpi-tax-split').textContent = `Tax: ${fmt(taxes.incomeTax)} · CPP: ${fmt(taxes.cpp)}`;
-      const setAsidePct = ytdGross > 0 ? (taxes.total / ytdGross) * 100 : 0;
-      document.getElementById('kpi-setaside-pct').textContent = `${setAsidePct.toFixed(1)}%`;
+      document.getElementById('bar1QLabel').textContent = `${fmt(current1Q)} / $30,000 (${pct1Q.toFixed(1)}%)`;
+      document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
+      document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
 
-      document.getElementById('quarter-list').innerHTML = quarters.map(q => `
-        <div class="flex justify-between items-center bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg">
-          <span class="font-medium ${q === currentQ ? 'text-emerald-400' : 'text-slate-300'}">${q}${q === currentQ ? ' (Current)' : ''}</span>
-          <span class="font-semibold">${fmt(qTotals[q])}</span>
-        </div>
-      `).join('');
+      // Ledger Table
+      document.getElementById('ledgerCount').textContent = `${entries.length} records`;
+      const tbody = document.getElementById('ledgerBody');
+      if (!entries.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No entries yet. Add your first income record on the left.</td></tr>';
+        return;
+      }
 
       const sorted = [...entries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
-      document.getElementById('ledger-body').innerHTML = sorted.length ? sorted.map((e, idx) => `
-        <tr>
-          <td class="py-2.5 text-slate-300">${e.entry_date}</td>
-          <td class="py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800 text-xs">${e.source}</span></td>
-          <td class="py-2.5 text-slate-400">${e.client_or_note || '—'}</td>
-          <td class="py-2.5 text-right font-medium">${fmt(e.gross_amount)}</td>
-          <td class="py-2.5 text-right">
-            <button type="button" data-delete-id="${e.id ?? idx}" class="text-xs text-rose-400 hover:text-rose-300 underline cursor-pointer">Delete</button>
+      tbody.innerHTML = sorted.map((e) => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="whitespace-nowrap py-3 pr-3 font-mono text-xs text-slate-600">${e.entry_date}</td>
+          <td class="whitespace-nowrap py-3 pr-3"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">${e.source}</span></td>
+          <td class="py-3 pr-3 text-xs text-slate-600">${escapeHtml(e.client_or_note || '—')}</td>
+          <td class="whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900">${fmt(e.gross_amount)}</td>
+          <td class="whitespace-nowrap py-3 text-right">
+            <button onclick="deleteEntry('${e.id}')" class="text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
           </td>
         </tr>
-      `).join('') : `<tr><td colspan="5" class="py-6 text-center text-slate-500">No income logged yet. Add your first gig, e-Transfer, or Stripe payout above.</td></tr>`;
+      `).join('');
     }
 
+    function exportCSV() {
+      if (!entries.length) return showError('No entries to export yet.');
+      const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
+      const rows = [...entries]
+        .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
+        .map((e) => [
+          e.entry_date,
+          `"${(e.source || '').replace(/"/g, '""')}"`,
+          `"${(e.client_or_note || '').replace(/"/g, '""')}"`,
+          Number(e.gross_amount).toFixed(2),
+          e.is_taxable_supply ? 'Yes' : 'No'
+        ].join(','));
+
+      const csv = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jun-creative-works-t2125-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 5. DATA LAYER (SUPABASE CLOUD + LOCALSTORAGE FALLBACK)
+    // =========================================================================
     async function loadData() {
-      showError(null);
+      hideError();
       if (sb && currentUser) {
-        const { data, error } = await sb
-          .from('income_entries')
-          .select('*')
-          .order('entry_date', { ascending: false });
-        if (error) {
-          showError(error.message);
-          return;
-        }
+        const { data, error } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
+        if (error) return showError(`Load failed: ${error.message}`);
         entries = data || [];
+
+        const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
+        if (prof?.province) document.getElementById('provinceSelect').value = prof.province;
+      } else {
+        entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+        const savedProv = localStorage.getItem(PROV_KEY);
+        if (savedProv) document.getElementById('provinceSelect').value = savedProv;
       }
       render();
     }
 
-    document.getElementById('entry-form').addEventListener('submit', async (ev) => {
-      ev.preventDefault();
-      showError(null);
-      const btn = document.getElementById('btn-submit');
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-
-      try {
-        const row = {
-          entry_date: document.getElementById('entry-date').value,
-          source: document.getElementById('entry-source').value,
-          gross_amount: parseFloat(document.getElementById('entry-amount').value),
-          client_or_note: document.getElementById('entry-note').value.trim() || null
-        };
-
-        if (sb && currentUser) {
-          const { error } = await sb
-            .from('income_entries')
-            .insert([{ ...row, user_id: currentUser.id }]);
-          if (error) {
-            showError(error.message);
-            return;
-          }
-          await loadData();
-        } else {
-          row.id = String(Date.now());
-          entries.push(row);
-          localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
-          render();
-        }
-
-        document.getElementById('entry-amount').value = '';
-        document.getElementById('entry-note').value = '';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '+ Add Income';
-      }
-    });
-
-    document.getElementById('ledger-body').addEventListener('click', async (ev) => {
-      const btn = ev.target.closest('[data-delete-id]');
-      if (!btn) return;
-      const id = btn.getAttribute('data-delete-id');
-      showError(null);
-      btn.disabled = true;
-      btn.textContent = '...';
+    async function addEntry(event) {
+      event.preventDefault();
+      hideError();
+      const record = {
+        entry_date: document.getElementById('entryDate').value,
+        source: document.getElementById('entrySource').value,
+        client_or_note: document.getElementById('entryNote').value.trim(),
+        gross_amount: parseFloat(document.getElementById('entryAmount').value),
+        is_taxable_supply: document.getElementById('entryTaxable').checked
+      };
 
       if (sb && currentUser) {
-        const { error } = await sb
-          .from('income_entries')
-          .delete()
-          .eq('id', id);
-        if (error) {
-          showError(error.message);
-          btn.disabled = false;
-          btn.textContent = 'Delete';
-          return;
-        }
-        await loadData();
+        const { data, error } = await sb.from('income_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
+        if (error) return showError(`Save failed: ${error.message}`);
+        entries.unshift(data);
       } else {
-        entries = entries.filter((e, i) => String(e.id ?? i) !== String(id));
-        localStorage.setItem('jcw_demo_entries', JSON.stringify(entries));
-        render();
+        entries.unshift({ ...record, id: crypto.randomUUID() });
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
       }
-    });
 
-    ['cfg-province', 'cfg-expense', 'cfg-t4'].forEach(id => {
-      document.getElementById(id).addEventListener('input', render);
-    });
+      document.getElementById('entryNote').value = '';
+      document.getElementById('entryAmount').value = '';
+      render();
+    }
 
+    async function deleteEntry(id) {
+      hideError();
+      if (sb && currentUser) {
+        const { error } = await sb.from('income_entries').delete().eq('id', id);
+        if (error) return showError(`Delete failed: ${error.message}`);
+      }
+      entries = entries.filter((e) => e.id !== id);
+      if (!currentUser) localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+      render();
+    }
+
+    async function handleProvinceChange() {
+      const province = document.getElementById('provinceSelect').value;
+      localStorage.setItem(PROV_KEY, province);
+      if (sb && currentUser) {
+        const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, province });
+        if (error) showError(`Profile save failed: ${error.message}`);
+      }
+      render();
+    }
+
+    // =========================================================================
+    // 6. AUTH & HELPERS
+    // =========================================================================
     function updateAuthUI() {
-      const box = document.getElementById('auth-box');
-      const badge = document.getElementById('mode-badge');
-
-      if (!sb) {
-        box.innerHTML = `<span class="text-xs text-slate-400">Local Mode</span>`;
-        render();
-        return;
-      }
+      const badge = document.getElementById('syncBadge');
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      const authBtn = document.getElementById('authBtn');
+      const signOutBtn = document.getElementById('signOutBtn');
 
       if (currentUser) {
-        badge.textContent = `Cloud Synced (${currentUser.email})`;
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300';
-        box.innerHTML = `<button type="button" id="btn-logout" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg cursor-pointer">Sign Out</button>`;
-        document.getElementById('btn-logout').addEventListener('click', async () => {
-          try {
-            await sb.auth.signOut();
-          } finally {
-            window.location.href = window.location.pathname;
-          }
-        });
-        loadData();
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700';
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+        text.textContent = 'Cloud Synced';
+        authBtn.classList.add('hidden');
+        signOutBtn.classList.remove('hidden');
       } else {
-        badge.textContent = 'Demo Mode (Local)';
-        badge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300';
-        box.innerHTML = `
-          <input id="login-email" type="email" placeholder="you@email.com" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
-          <button type="button" id="btn-login" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg text-xs cursor-pointer">Send Magic Link</button>
-        `;
-        document.getElementById('btn-login').addEventListener('click', async () => {
-          const email = document.getElementById('login-email').value.trim();
-          if (!email) return;
-          const redirectUrl = `${window.location.origin}${window.location.pathname}`;
-          const { error } = await sb.auth.signInWithOtp({
-            email,
-            options: { emailRedirectTo: redirectUrl }
-          });
-          if (error) showError(error.message);
-          else alert('Check your email for the magic sign-in link!');
-        });
-        entries = JSON.parse(localStorage.getItem('jcw_demo_entries') || '[]');
-        render();
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600';
+        dot.className = 'h-2 w-2 rounded-full bg-slate-400';
+        text.textContent = 'Local Mode';
+        authBtn.classList.remove('hidden');
+        signOutBtn.classList.add('hidden');
       }
     }
 
-    async function initAuth() {
-      if (!sb) {
-        updateAuthUI();
-        return;
-      }
-      if (window.location.hash) {
-        history.replaceState(null, '', window.location.pathname);
-      }
-      const { data: { session } } = await sb.auth.getSession();
-      currentUser = session?.user || null;
-      updateAuthUI();
+    async function sendMagicLink(event) {
+      event.preventDefault();
+      if (!sb) return showError('Paste your Supabase URL and publishable key into tracker.html first.');
+      const email = document.getElementById('authEmail').value.trim();
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/tracker` }
+      });
+      if (error) return showError(error.message);
+      const msg = document.getElementById('authMsg');
+      msg.textContent = 'Check your email for the magic sign-in link.';
+      msg.classList.remove('hidden');
+    }
 
+    async function signOut() {
+      if (sb) await sb.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      loadData();
+    }
+
+    function openAuthModal() { document.getElementById('authModal').classList.replace('hidden', 'flex'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.replace('flex', 'hidden'); }
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorBanner').classList.replace('hidden', 'flex');
+    }
+    function hideError() { document.getElementById('errorBanner').classList.replace('flex', 'hidden'); }
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
+    }
+
+    // Boot
+    document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
+    if (sb) {
+      sb.auth.getSession().then(({ data }) => {
+        currentUser = data?.session?.user || null;
+        updateAuthUI();
+        loadData();
+      });
       sb.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
         updateAuthUI();
+        loadData();
       });
+    } else {
+      updateAuthUI();
+      loadData();
     }
-
-    initAuth();
   </script>
+</body>
+</html>
 </body>
 </html>

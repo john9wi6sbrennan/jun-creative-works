@@ -26,10 +26,10 @@
           <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
           <span id="syncText">Local Mode</span>
         </span>
-        <button id="authBtn" onclick="openAuthModal()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        <button type="button" id="authBtn" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
           Sign In to Sync
         </button>
-        <button id="signOutBtn" onclick="signOut()" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+        <button type="button" id="signOutBtn" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
           Sign Out
         </button>
       </div>
@@ -41,14 +41,14 @@
     <!-- Error Banner -->
     <div id="errorBanner" class="mb-5 hidden items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
       <span id="errorText"></span>
-      <button onclick="hideError()" class="ml-4 font-bold text-red-500 hover:text-red-700">✕</button>
+      <button type="button" id="closeErrorBtn" class="ml-4 font-bold text-red-500 hover:text-red-700">✕</button>
     </div>
 
     <!-- Province Selector & Actions Row -->
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <label for="provinceSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Province:</label>
-        <select id="provinceSelect" onchange="handleProvinceChange()" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-slate-900 focus:outline-none">
+        <select id="provinceSelect" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-slate-900 focus:outline-none">
           <option value="AB">Alberta (AB)</option>
           <option value="BC">British Columbia (BC)</option>
           <option value="ON">Ontario (ON)</option>
@@ -62,7 +62,7 @@
         </select>
       </div>
       <div class="flex items-center gap-2">
-        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+        <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
           ↓ Export CSV (T2125)
         </button>
       </div>
@@ -70,28 +70,24 @@
 
     <!-- KPI Cards -->
     <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <!-- Gross YTD -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">2026 Gross Income</p>
         <p id="kpiGross" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">$0.00</p>
         <p id="kpiCount" class="mt-1 text-xs text-slate-500">0 entries logged</p>
       </div>
 
-      <!-- Total Set-Aside (Fed + Prov + CPP) -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">2026 Est. Tax + CPP</p>
         <p id="kpiTotalTax" class="mt-2 text-2xl font-bold tracking-tight text-slate-900">$0.00</p>
         <p id="kpiTaxSplit" class="mt-1 text-xs text-slate-500">Fed $0 · Prov $0 · CPP $0</p>
       </div>
 
-      <!-- Est. Take-Home -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Est. Net Take-Home</p>
         <p id="kpiNet" class="mt-2 text-2xl font-bold tracking-tight text-emerald-700">$0.00</p>
         <p id="kpiEffRate" class="mt-1 text-xs text-slate-500">Effective rate: 0.0%</p>
       </div>
 
-      <!-- CRA $30k Rolling 4Q -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex items-center justify-between">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rolling 4Q Taxable</p>
@@ -110,7 +106,6 @@
       </div>
 
       <div class="mt-4 grid gap-5 md:grid-cols-2">
-        <!-- Rolling 4 Quarters -->
         <div>
           <div class="flex justify-between text-xs font-medium">
             <span class="text-slate-600">Last 4 Consecutive Quarters</span>
@@ -121,7 +116,6 @@
           </div>
         </div>
 
-        <!-- Current Single Quarter -->
         <div>
           <div class="flex justify-between text-xs font-medium">
             <span class="text-slate-600">Current Calendar Quarter</span>
@@ -136,16 +130,15 @@
 
     <!-- Add Income Form + Ledger -->
     <section class="mt-6 grid gap-6 lg:grid-cols-3">
-      <!-- Add Income Form -->
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-1">
         <h2 class="text-sm font-bold text-slate-900">Add Income Entry</h2>
-        <form id="incomeForm" onsubmit="addEntry(event)" class="mt-4 space-y-3.5">
+        <form id="incomeForm" class="mt-4 space-y-3.5">
           <div>
-            <label class="block text-xs font-medium text-slate-600">Date</label>
+            <label for="entryDate" class="block text-xs font-medium text-slate-600">Date</label>
             <input id="entryDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600">Source</label>
+            <label for="entrySource" class="block text-xs font-medium text-slate-600">Source</label>
             <select id="entrySource" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none">
               <option value="Gigs / Events">Gigs / Events</option>
               <option value="e-Transfer">e-Transfer</option>
@@ -155,11 +148,11 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600">Client or Note</label>
+            <label for="entryNote" class="block text-xs font-medium text-slate-600">Client or Note</label>
             <input id="entryNote" type="text" placeholder="e.g., Wedding set, App Pro sub" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600">Gross Amount (CAD)</label>
+            <label for="entryAmount" class="block text-xs font-medium text-slate-600">Gross Amount (CAD)</label>
             <input id="entryAmount" type="number" step="0.01" min="0" required placeholder="275.00" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
           </div>
           <label class="flex items-center gap-2 pt-1 text-xs text-slate-600">
@@ -210,12 +203,12 @@
     <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-900">Cloud Sync via Magic Link</h3>
-        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-600">✕</button>
+        <button type="button" id="closeAuthModalBtn" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
       <p class="mt-1.5 text-xs text-slate-500">
         Enter your email to receive a passwordless sign-in link. Your entries will sync securely to Supabase.
       </p>
-      <form onsubmit="sendMagicLink(event)" class="mt-4 space-y-3">
+      <form id="magicLinkForm" class="mt-4 space-y-3">
         <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none" />
         <button type="submit" id="magicBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">
           Send Magic Link
@@ -226,352 +219,353 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. SUPABASE CONFIG — PASTE YOUR PROJECT URL & PUBLISHABLE KEY HERE
-    // =========================================================================
-    const SUPABASE_URL = 'https://wywsxzcgtldkejbqurbc.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
+    (function () {
+      const SUPABASE_URL = 'https://wywsxzcgtldkejbqurbc.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
+      const LOCAL_KEY = 'jcw_tax_tracker_entries_v1';
+      const PROV_KEY = 'jcw_tax_tracker_province_v1';
 
-    const supabaseConfigured = SUPABASE_URL.startsWith('https://') && !SUPABASE_KEY.startsWith('YOUR_');
-    const sb = supabaseConfigured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+      let sb = null;
+      let currentUser = null;
+      let entries = [];
 
-    let currentUser = null;
-    let entries = [];
-    const LOCAL_KEY = 'jcw_tax_tracker_entries_v1';
-    const PROV_KEY = 'jcw_tax_tracker_province_v1';
-
-    // =========================================================================
-    // 2. 2026 CANADIAN TAX & CPP ENGINE (FEDERAL + PROVINCIAL + CPP/CPP2)
-    // =========================================================================
-    const FED_2026 = {
-      bpa: 16452,
-      brackets: [
-        [58523, 0.14],
-        [117045, 0.205],
-        [181440, 0.26],
-        [258482, 0.29],
-        [Infinity, 0.33]
-      ]
-    };
-
-    const PROV_2026 = {
-      AB: { bpa: 22323, brackets: [[60000, 0.08], [151234, 0.10], [181481, 0.12], [241974, 0.13], [362961, 0.14], [Infinity, 0.15]] },
-      BC: { bpa: 12932, brackets: [[49279, 0.0506], [98560, 0.077], [113158, 0.105], [137407, 0.1229], [186306, 0.147], [259829, 0.168], [Infinity, 0.205]] },
-      ON: { bpa: 12747, brackets: [[52886, 0.0505], [105775, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
-      QC: { bpa: 18571, brackets: [[53255, 0.14], [106495, 0.19], [129590, 0.24], [Infinity, 0.2575]] },
-      MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
-      SK: { bpa: 19491, brackets: [[53463, 0.105], [152750, 0.125], [Infinity, 0.145]] },
-      NS: { bpa: 11744, brackets: [[30507, 0.0879], [61015, 0.1495], [95883, 0.1667], [154650, 0.175], [Infinity, 0.21]] },
-      NB: { bpa: 13396, brackets: [[51306, 0.094], [102614, 0.14], [190060, 0.16], [Infinity, 0.195]] },
-      NL: { bpa: 11067, brackets: [[44192, 0.087], [88382, 0.145], [157792, 0.158], [220910, 0.178], [282214, 0.198], [Infinity, 0.218]] },
-      PE: { bpa: 14650, brackets: [[33328, 0.095], [64656, 0.1347], [105000, 0.166], [140000, 0.1762], [Infinity, 0.1875]] }
-    };
-
-    function calcBracketTax(income, brackets) {
-      if (income <= 0) return 0;
-      let tax = 0, prev = 0;
-      for (const [limit, rate] of brackets) {
-        if (income > prev) {
-          tax += (Math.min(income, limit) - prev) * rate;
-          prev = limit;
+      // Safe Supabase init (never crashes the page if offline/CDN blocked)
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         }
-      }
-      return tax;
-    }
-
-    function calc2026Taxes(grossIncome, province) {
-      if (grossIncome <= 0) return { fed: 0, prov: 0, cpp: 0, total: 0 };
-
-      // Self-employed CPP (2026: YMPE $74,600, YAMPE $85,000, Basic Exemption $3,500)
-      const cppBaseEarnings = Math.max(0, Math.min(grossIncome, 74600) - 3500);
-      const cpp1Total = cppBaseEarnings * 0.119; // 5.95% x 2
-      const cpp2Earnings = Math.max(0, Math.min(grossIncome, 85000) - 74600);
-      const cpp2Total = cpp2Earnings * 0.08; // 4.0% x 2
-      const totalCpp = cpp1Total + cpp2Total;
-
-      // Deductions from taxable income (employer half + enhanced CPP portion)
-      const cppDeduction = (cpp1Total / 2) + (cppBaseEarnings * 0.01) + cpp2Total;
-      const taxableIncome = Math.max(0, grossIncome - cppDeduction);
-
-      // Base employee CPP credit (4.95%)
-      const baseCppCredit = cppBaseEarnings * 0.0495;
-
-      // Federal Tax
-      const fedGross = calcBracketTax(taxableIncome, FED_2026.brackets);
-      const fedCredits = (FED_2026.bpa + baseCppCredit) * FED_2026.brackets[0][1];
-      const fed = Math.max(0, fedGross - fedCredits);
-
-      // Provincial Tax
-      const pCfg = PROV_2026[province] || PROV_2026.AB;
-      const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
-      const provCredits = (pCfg.bpa + baseCppCredit) * pCfg.brackets[0][1];
-      const prov = Math.max(0, provGross - provCredits);
-
-      return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
-    }
-
-    // =========================================================================
-    // 3. CRA $30k ROLLING 4-QUARTER & SINGLE-QUARTER MATH
-    // =========================================================================
-    function getQuarterBounds(date) {
-      const y = date.getFullYear();
-      const q = Math.floor(date.getMonth() / 3);
-      const qStart = new Date(y, q * 3, 1);
-      const qEnd = new Date(y, q * 3 + 3, 0, 23, 59, 59);
-      const rollingStart = new Date(y, q * 3 - 9, 1); // Current Q + previous 3 Qs = 4 Qs
-      return { qStart, qEnd, rollingStart };
-    }
-
-    // =========================================================================
-    // 4. UI RENDERING & CSV EXPORT
-    // =========================================================================
-    const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
-
-    function render() {
-      const prov = document.getElementById('provinceSelect').value;
-      const now = new Date();
-      const currentYear = now.getFullYear();
-      const { qStart, qEnd, rollingStart } = getQuarterBounds(now);
-
-      let grossYTD = 0, rolling4Q = 0, current1Q = 0;
-
-      entries.forEach((e) => {
-        const d = new Date(e.entry_date + 'T00:00:00');
-        const amt = parseFloat(e.gross_amount) || 0;
-        if (d.getFullYear() === currentYear) grossYTD += amt;
-        if (e.is_taxable_supply) {
-          if (d >= rollingStart && d <= qEnd) rolling4Q += amt;
-          if (d >= qStart && d <= qEnd) current1Q += amt;
-        }
-      });
-
-      const taxes = calc2026Taxes(grossYTD, prov);
-      const net = Math.max(0, grossYTD - taxes.total);
-      const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
-
-      // KPIs
-      document.getElementById('kpiGross').textContent = fmt(grossYTD);
-      document.getElementById('kpiCount').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} logged`;
-      document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
-      document.getElementById('kpiTaxSplit').textContent = `Fed ${fmt(taxes.fed)} · Prov ${fmt(taxes.prov)} · CPP ${fmt(taxes.cpp)}`;
-      document.getElementById('kpiNet').textContent = fmt(net);
-      document.getElementById('kpiEffRate').textContent = `Effective rate: ${effRate.toFixed(1)}%`;
-      document.getElementById('kpiRolling4Q').textContent = fmt(rolling4Q);
-
-      const remaining = Math.max(0, 30000 - rolling4Q);
-      document.getElementById('kpiRemaining').textContent = remaining > 0 ? `${fmt(remaining)} remaining` : 'Threshold exceeded!';
-
-      // GST Status Pill
-      const pill = document.getElementById('gstStatusPill');
-      if (rolling4Q >= 30000 || current1Q >= 30000) {
-        pill.textContent = 'Register GST';
-        pill.className = 'rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700';
-      } else if (rolling4Q >= 24000) {
-        pill.textContent = 'Approaching $30k';
-        pill.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700';
-      } else {
-        pill.textContent = 'Under $30k';
-        pill.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700';
+      } catch (err) {
+        console.error('Supabase init failed:', err);
       }
 
-      // Progress Bars
-      const pct4Q = Math.min(100, (rolling4Q / 30000) * 100);
-      const pct1Q = Math.min(100, (current1Q / 30000) * 100);
-      document.getElementById('bar4QLabel').textContent = `${fmt(rolling4Q)} / $30,000 (${pct4Q.toFixed(1)}%)`;
-      document.getElementById('bar4QFill').style.width = `${pct4Q}%`;
-      document.getElementById('bar4QFill').className = `h-full rounded-full transition-all duration-300 ${pct4Q >= 100 ? 'bg-red-500' : pct4Q >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
-
-      document.getElementById('bar1QLabel').textContent = `${fmt(current1Q)} / $30,000 (${pct1Q.toFixed(1)}%)`;
-      document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
-      document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
-
-      // Ledger Table
-      document.getElementById('ledgerCount').textContent = `${entries.length} records`;
-      const tbody = document.getElementById('ledgerBody');
-      if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No entries yet. Add your first income record on the left.</td></tr>';
-        return;
-      }
-
-      const sorted = [...entries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
-      tbody.innerHTML = sorted.map((e) => `
-        <tr class="hover:bg-slate-50/80">
-          <td class="whitespace-nowrap py-3 pr-3 font-mono text-xs text-slate-600">${e.entry_date}</td>
-          <td class="whitespace-nowrap py-3 pr-3"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">${e.source}</span></td>
-          <td class="py-3 pr-3 text-xs text-slate-600">${escapeHtml(e.client_or_note || '—')}</td>
-          <td class="whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900">${fmt(e.gross_amount)}</td>
-          <td class="whitespace-nowrap py-3 text-right">
-            <button onclick="deleteEntry('${e.id}')" class="text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function exportCSV() {
-      if (!entries.length) return showError('No entries to export yet.');
-      const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
-      const rows = [...entries]
-        .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
-        .map((e) => [
-          e.entry_date,
-          `"${(e.source || '').replace(/"/g, '""')}"`,
-          `"${(e.client_or_note || '').replace(/"/g, '""')}"`,
-          Number(e.gross_amount).toFixed(2),
-          e.is_taxable_supply ? 'Yes' : 'No'
-        ].join(','));
-
-      const csv = [header.join(','), ...rows].join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `jun-creative-works-t2125-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    // =========================================================================
-    // 5. DATA LAYER (SUPABASE CLOUD + LOCALSTORAGE FALLBACK)
-    // =========================================================================
-    async function loadData() {
-      hideError();
-      if (sb && currentUser) {
-        const { data, error } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
-        if (error) return showError(`Load failed: ${error.message}`);
-        entries = data || [];
-
-        const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
-        if (prof?.province) document.getElementById('provinceSelect').value = prof.province;
-      } else {
-        entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
-        const savedProv = localStorage.getItem(PROV_KEY);
-        if (savedProv) document.getElementById('provinceSelect').value = savedProv;
-      }
-      render();
-    }
-
-    async function addEntry(event) {
-      event.preventDefault();
-      hideError();
-      const record = {
-        entry_date: document.getElementById('entryDate').value,
-        source: document.getElementById('entrySource').value,
-        client_or_note: document.getElementById('entryNote').value.trim(),
-        gross_amount: parseFloat(document.getElementById('entryAmount').value),
-        is_taxable_supply: document.getElementById('entryTaxable').checked
+      // 2026 Canadian Tax & CPP Engine
+      const FED_2026 = {
+        bpa: 16452,
+        brackets: [
+          [58523, 0.14],
+          [117045, 0.205],
+          [181440, 0.26],
+          [258482, 0.29],
+          [Infinity, 0.33]
+        ]
       };
 
-      if (sb && currentUser) {
-        const { data, error } = await sb.from('income_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
-        if (error) return showError(`Save failed: ${error.message}`);
-        entries.unshift(data);
-      } else {
-        entries.unshift({ ...record, id: crypto.randomUUID() });
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+      const PROV_2026 = {
+        AB: { bpa: 22323, brackets: [[60000, 0.08], [151234, 0.10], [181481, 0.12], [241974, 0.13], [362961, 0.14], [Infinity, 0.15]] },
+        BC: { bpa: 12932, brackets: [[49279, 0.0506], [98560, 0.077], [113158, 0.105], [137407, 0.1229], [186306, 0.147], [259829, 0.168], [Infinity, 0.205]] },
+        ON: { bpa: 12747, brackets: [[52886, 0.0505], [105775, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+        QC: { bpa: 18571, brackets: [[53255, 0.14], [106495, 0.19], [129590, 0.24], [Infinity, 0.2575]] },
+        MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+        SK: { bpa: 19491, brackets: [[53463, 0.105], [152750, 0.125], [Infinity, 0.145]] },
+        NS: { bpa: 11744, brackets: [[30507, 0.0879], [61015, 0.1495], [95883, 0.1667], [154650, 0.175], [Infinity, 0.21]] },
+        NB: { bpa: 13396, brackets: [[51306, 0.094], [102614, 0.14], [190060, 0.16], [Infinity, 0.195]] },
+        NL: { bpa: 11067, brackets: [[44192, 0.087], [88382, 0.145], [157792, 0.158], [220910, 0.178], [282214, 0.198], [Infinity, 0.218]] },
+        PE: { bpa: 14650, brackets: [[33328, 0.095], [64656, 0.1347], [105000, 0.166], [140000, 0.1762], [Infinity, 0.1875]] }
+      };
+
+      function calcBracketTax(income, brackets) {
+        if (income <= 0) return 0;
+        let tax = 0, prev = 0;
+        for (const [limit, rate] of brackets) {
+          if (income > prev) {
+            tax += (Math.min(income, limit) - prev) * rate;
+            prev = limit;
+          }
+        }
+        return tax;
       }
 
-      document.getElementById('entryNote').value = '';
-      document.getElementById('entryAmount').value = '';
-      render();
-    }
+      function calc2026Taxes(grossIncome, province) {
+        if (grossIncome <= 0) return { fed: 0, prov: 0, cpp: 0, total: 0 };
+        const cppBaseEarnings = Math.max(0, Math.min(grossIncome, 74600) - 3500);
+        const cpp1Total = cppBaseEarnings * 0.119;
+        const cpp2Earnings = Math.max(0, Math.min(grossIncome, 85000) - 74600);
+        const cpp2Total = cpp2Earnings * 0.08;
+        const totalCpp = cpp1Total + cpp2Total;
 
-    async function deleteEntry(id) {
-      hideError();
-      if (sb && currentUser) {
-        const { error } = await sb.from('income_entries').delete().eq('id', id);
-        if (error) return showError(`Delete failed: ${error.message}`);
+        const cppDeduction = (cpp1Total / 2) + (cppBaseEarnings * 0.01) + cpp2Total;
+        const taxableIncome = Math.max(0, grossIncome - cppDeduction);
+        const baseCppCredit = cppBaseEarnings * 0.0495;
+
+        const fedGross = calcBracketTax(taxableIncome, FED_2026.brackets);
+        const fedCredits = (FED_2026.bpa + baseCppCredit) * FED_2026.brackets[0][1];
+        const fed = Math.max(0, fedGross - fedCredits);
+
+        const pCfg = PROV_2026[province] || PROV_2026.AB;
+        const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
+        const provCredits = (pCfg.bpa + baseCppCredit) * pCfg.brackets[0][1];
+        const prov = Math.max(0, provGross - provCredits);
+
+        return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
       }
-      entries = entries.filter((e) => e.id !== id);
-      if (!currentUser) localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
-      render();
-    }
 
-    async function handleProvinceChange() {
-      const province = document.getElementById('provinceSelect').value;
-      localStorage.setItem(PROV_KEY, province);
-      if (sb && currentUser) {
-        const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, province });
-        if (error) showError(`Profile save failed: ${error.message}`);
+      function getQuarterBounds(date) {
+        const y = date.getFullYear();
+        const q = Math.floor(date.getMonth() / 3);
+        return {
+          qStart: new Date(y, q * 3, 1),
+          qEnd: new Date(y, q * 3 + 3, 0, 23, 59, 59),
+          rollingStart: new Date(y, q * 3 - 9, 1)
+        };
       }
-      render();
-    }
 
-    // =========================================================================
-    // 6. AUTH & HELPERS
-    // =========================================================================
-    function updateAuthUI() {
-      const badge = document.getElementById('syncBadge');
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncText');
-      const authBtn = document.getElementById('authBtn');
-      const signOutBtn = document.getElementById('signOutBtn');
+      const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+      const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
 
-      if (currentUser) {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700';
-        dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
-        text.textContent = 'Cloud Synced';
-        authBtn.classList.add('hidden');
-        signOutBtn.classList.remove('hidden');
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600';
-        dot.className = 'h-2 w-2 rounded-full bg-slate-400';
-        text.textContent = 'Local Mode';
-        authBtn.classList.remove('hidden');
-        signOutBtn.classList.add('hidden');
+      function showError(msg) {
+        document.getElementById('errorText').textContent = msg;
+        document.getElementById('errorBanner').classList.replace('hidden', 'flex');
       }
-    }
 
-    async function sendMagicLink(event) {
-      event.preventDefault();
-      if (!sb) return showError('Paste your Supabase URL and publishable key into tracker.html first.');
-      const email = document.getElementById('authEmail').value.trim();
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: `${window.location.origin}/tracker` }
+      function hideError() {
+        document.getElementById('errorBanner').classList.replace('hidden', 'flex');
+        document.getElementById('errorBanner').classList.replace('flex', 'hidden');
+      }
+
+      function render() {
+        const prov = document.getElementById('provinceSelect').value;
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const { qStart, qEnd, rollingStart } = getQuarterBounds(now);
+
+        let grossYTD = 0, rolling4Q = 0, current1Q = 0;
+        entries.forEach((e) => {
+          const d = new Date(e.entry_date + 'T00:00:00');
+          const amt = parseFloat(e.gross_amount) || 0;
+          if (d.getFullYear() === currentYear) grossYTD += amt;
+          if (e.is_taxable_supply) {
+            if (d >= rollingStart && d <= qEnd) rolling4Q += amt;
+            if (d >= qStart && d <= qEnd) current1Q += amt;
+          }
+        });
+
+        const taxes = calc2026Taxes(grossYTD, prov);
+        const net = Math.max(0, grossYTD - taxes.total);
+        const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
+
+        document.getElementById('kpiGross').textContent = fmt(grossYTD);
+        document.getElementById('kpiCount').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} logged`;
+        document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
+        document.getElementById('kpiTaxSplit').textContent = `Fed ${fmt(taxes.fed)} · Prov ${fmt(taxes.prov)} · CPP ${fmt(taxes.cpp)}`;
+        document.getElementById('kpiNet').textContent = fmt(net);
+        document.getElementById('kpiEffRate').textContent = `Effective rate: ${effRate.toFixed(1)}%`;
+        document.getElementById('kpiRolling4Q').textContent = fmt(rolling4Q);
+
+        const remaining = Math.max(0, 30000 - rolling4Q);
+        document.getElementById('kpiRemaining').textContent = remaining > 0 ? `${fmt(remaining)} remaining` : 'Threshold exceeded!';
+
+        const pill = document.getElementById('gstStatusPill');
+        if (rolling4Q >= 30000 || current1Q >= 30000) {
+          pill.textContent = 'Register GST';
+          pill.className = 'rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700';
+        } else if (rolling4Q >= 24000) {
+          pill.textContent = 'Approaching $30k';
+          pill.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700';
+        } else {
+          pill.textContent = 'Under $30k';
+          pill.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700';
+        }
+
+        const pct4Q = Math.min(100, (rolling4Q / 30000) * 100);
+        const pct1Q = Math.min(100, (current1Q / 30000) * 100);
+        document.getElementById('bar4QLabel').textContent = `${fmt(rolling4Q)} / $30,000 (${pct4Q.toFixed(1)}%)`;
+        document.getElementById('bar4QFill').style.width = `${pct4Q}%`;
+        document.getElementById('bar4QFill').className = `h-full rounded-full transition-all duration-300 ${pct4Q >= 100 ? 'bg-red-500' : pct4Q >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+        document.getElementById('bar1QLabel').textContent = `${fmt(current1Q)} / $30,000 (${pct1Q.toFixed(1)}%)`;
+        document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
+        document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
+
+        document.getElementById('ledgerCount').textContent = `${entries.length} records`;
+        const tbody = document.getElementById('ledgerBody');
+        if (!entries.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No entries yet. Add your first income record on the left.</td></tr>';
+          return;
+        }
+
+        const sorted = [...entries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+        tbody.innerHTML = sorted.map((e) => `
+          <tr class="hover:bg-slate-50/80">
+            <td class="whitespace-nowrap py-3 pr-3 font-mono text-xs text-slate-600">${escapeHtml(e.entry_date)}</td>
+            <td class="whitespace-nowrap py-3 pr-3"><span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">${escapeHtml(e.source)}</span></td>
+            <td class="py-3 pr-3 text-xs text-slate-600">${escapeHtml(e.client_or_note || '—')}</td>
+            <td class="whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900">${fmt(e.gross_amount)}</td>
+            <td class="whitespace-nowrap py-3 text-right">
+              <button type="button" data-delete-id="${escapeHtml(e.id)}" class="delete-btn text-xs font-medium text-red-600 hover:text-red-800">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      async function loadData() {
+        hideError();
+        if (sb && currentUser) {
+          const { data, error } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
+          if (error) return showError(`Load failed: ${error.message}`);
+          entries = data || [];
+
+          const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
+          if (prof && prof.province) document.getElementById('provinceSelect').value = prof.province;
+        } else {
+          try {
+            entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+          } catch {
+            entries = [];
+          }
+          const savedProv = localStorage.getItem(PROV_KEY);
+          if (savedProv) document.getElementById('provinceSelect').value = savedProv;
+        }
+        render();
+      }
+
+      async function addEntry(event) {
+        event.preventDefault();
+        hideError();
+        const record = {
+          entry_date: document.getElementById('entryDate').value,
+          source: document.getElementById('entrySource').value,
+          client_or_note: document.getElementById('entryNote').value.trim(),
+          gross_amount: parseFloat(document.getElementById('entryAmount').value),
+          is_taxable_supply: document.getElementById('entryTaxable').checked
+        };
+
+        if (sb && currentUser) {
+          const { data, error } = await sb.from('income_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
+          if (error) return showError(`Save failed: ${error.message}`);
+          entries.unshift(data);
+        } else {
+          const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+          entries.unshift({ ...record, id });
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        }
+
+        document.getElementById('entryNote').value = '';
+        document.getElementById('entryAmount').value = '';
+        render();
+      }
+
+      async function deleteEntry(id) {
+        hideError();
+        if (sb && currentUser) {
+          const { error } = await sb.from('income_entries').delete().eq('id', id);
+          if (error) return showError(`Delete failed: ${error.message}`);
+        }
+        entries = entries.filter((e) => String(e.id) !== String(id));
+        if (!currentUser) localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        render();
+      }
+
+      function exportCSV() {
+        if (!entries.length) return showError('No entries to export yet.');
+        const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
+        const rows = [...entries]
+          .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
+          .map((e) => [
+            e.entry_date,
+            `"${(e.source || '').replace(/"/g, '""')}"`,
+            `"${(e.client_or_note || '').replace(/"/g, '""')}"`,
+            Number(e.gross_amount).toFixed(2),
+            e.is_taxable_supply ? 'Yes' : 'No'
+          ].join(','));
+
+        const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jun-creative-works-t2125-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function updateAuthUI() {
+        const badge = document.getElementById('syncBadge');
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncText');
+        const authBtn = document.getElementById('authBtn');
+        const signOutBtn = document.getElementById('signOutBtn');
+
+        if (currentUser) {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700';
+          dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+          text.textContent = 'Cloud Synced';
+          authBtn.classList.add('hidden');
+          signOutBtn.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600';
+          dot.className = 'h-2 w-2 rounded-full bg-slate-400';
+          text.textContent = 'Local Mode';
+          authBtn.classList.remove('hidden');
+          signOutBtn.classList.add('hidden');
+        }
+      }
+
+      // Wire all UI events cleanly
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
+
+        document.getElementById('incomeForm').addEventListener('submit', addEntry);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('closeErrorBtn').addEventListener('click', hideError);
+
+        document.getElementById('provinceSelect').addEventListener('change', async () => {
+          const province = document.getElementById('provinceSelect').value;
+          localStorage.setItem(PROV_KEY, province);
+          if (sb && currentUser) {
+            const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, province });
+            if (error) showError(`Profile save failed: ${error.message}`);
+          }
+          render();
+        });
+
+        document.getElementById('ledgerBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('.delete-btn');
+          if (btn) deleteEntry(btn.getAttribute('data-delete-id'));
+        });
+
+        const modal = document.getElementById('authModal');
+        document.getElementById('authBtn').addEventListener('click', () => modal.classList.replace('hidden', 'flex'));
+        document.getElementById('closeAuthModalBtn').addEventListener('click', () => modal.classList.replace('flex', 'hidden'));
+
+        document.getElementById('magicLinkForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideError();
+          if (!sb) return showError('Supabase client failed to load. Check your connection.');
+          const email = document.getElementById('authEmail').value.trim();
+          const { error } = await sb.auth.signInWithOtp({
+            email,
+            options: { emailRedirectTo: `${window.location.origin}/tracker` }
+          });
+          if (error) return showError(error.message);
+          const msg = document.getElementById('authMsg');
+          msg.textContent = 'Check your email for the magic sign-in link.';
+          msg.classList.remove('hidden');
+        });
+
+        document.getElementById('signOutBtn').addEventListener('click', async () => {
+          if (sb) await sb.auth.signOut();
+          currentUser = null;
+          updateAuthUI();
+          loadData();
+        });
+
+        // Boot auth + data
+        if (sb) {
+          sb.auth.getSession().then(({ data }) => {
+            currentUser = data?.session?.user || null;
+            updateAuthUI();
+            loadData();
+          });
+          sb.auth.onAuthStateChange((_event, session) => {
+            currentUser = session?.user || null;
+            updateAuthUI();
+            loadData();
+          });
+        } else {
+          updateAuthUI();
+          loadData();
+        }
       });
-      if (error) return showError(error.message);
-      const msg = document.getElementById('authMsg');
-      msg.textContent = 'Check your email for the magic sign-in link.';
-      msg.classList.remove('hidden');
-    }
-
-    async function signOut() {
-      if (sb) await sb.auth.signOut();
-      currentUser = null;
-      updateAuthUI();
-      loadData();
-    }
-
-    function openAuthModal() { document.getElementById('authModal').classList.replace('hidden', 'flex'); }
-    function closeAuthModal() { document.getElementById('authModal').classList.replace('flex', 'hidden'); }
-    function showError(msg) {
-      document.getElementById('errorText').textContent = msg;
-      document.getElementById('errorBanner').classList.replace('hidden', 'flex');
-    }
-    function hideError() { document.getElementById('errorBanner').classList.replace('flex', 'hidden'); }
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (m) => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
-    }
-
-    // Boot
-    document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
-    if (sb) {
-      sb.auth.getSession().then(({ data }) => {
-        currentUser = data?.session?.user || null;
-        updateAuthUI();
-        loadData();
-      });
-      sb.auth.onAuthStateChange((_event, session) => {
-        currentUser = session?.user || null;
-        updateAuthUI();
-        loadData();
-      });
-    } else {
-      updateAuthUI();
-      loadData();
-    }
+    })();
   </script>
-</body>
-</html>
 </body>
 </html>

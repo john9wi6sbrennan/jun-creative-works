@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Canadian Freelancer Tax & $30k GST Tracker — Jun Creative Works</title>
+  <script>
+    if (localStorage.getItem('jcw_theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) tailwind.config = { darkMode: 'class' };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3">
+        <a href="./" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white dark:bg-emerald-500 dark:text-slate-950">J</a>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">Canadian Freelancer Tax & $30k GST Tracker</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400">2026 CRA Small-Supplier & Set-Aside Dashboard</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="themeToggleBtn" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+          ☀️ Light
+        </button>
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+          <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
+          <span id="syncText">Local Mode</span>
+        </span>
+        <button type="button" id="authBtn" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
+          Sign In to Sync
+        </button>
+        <button type="button" id="signOutBtn" class="hidden rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- Error / Status Banner -->
+    <div id="errorBanner" class="mb-5 hidden items-center justify-between rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/60 dark:text-red-300">
+      <span id="errorText"></span>
+      <button type="button" id="closeErrorBtn" class="ml-4 font-bold text-red-500 hover:text-red-700 dark:text-red-300">✕</button>
+    </div>
+
+    <!-- Province Selector & CSV Export -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <label for="provinceSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Province:</label>
+        <select id="provinceSelect" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+          <option value="AB">Alberta (AB)</option>
+          <option value="BC">British Columbia (BC)</option>
+          <option value="ON">Ontario (ON)</option>
+          <option value="QC">Quebec (QC)</option>
+          <option value="MB">Manitoba (MB)</option>
+          <option value="SK">Saskatchewan (SK)</option>
+          <option value="NS">Nova Scotia (NS)</option>
+          <option value="NB">New Brunswick (NB)</option>
+          <option value="NL">Newfoundland & Labrador (NL)</option>
+          <option value="PE">Prince Edward Island (PE)</option>
+        </select>
+      </div>
+      <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+        ↓ Export CSV (T2125)
+      </button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2026 Gross Income</p>
+        <p id="kpiGross" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">$0.00</p>
+        <p id="kpiCount" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 entries logged</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">2026 Est. Tax + CPP</p>
+        <p id="kpiTotalTax" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">$0.00</p>
+        <p id="kpiTaxSplit" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Fed $0 · Prov $0 · CPP $0</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Est. Net Take-Home</p>
+        <p id="kpiNet" class="mt-2 text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">$0.00</p>
+        <p id="kpiEffRate" class="mt-1 text-xs text-slate-500 dark:text-slate-400">Effective rate: 0.0%</p>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rolling 4Q Taxable</p>
+          <span id="gstStatusPill" class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Under $30k</span>
+        </div>
+        <p id="kpiRolling4Q" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">$0.00</p>
+        <p id="kpiRemaining" class="mt-1 text-xs text-slate-500 dark:text-slate-400">$30,000.00 remaining</p>
+      </div>
+    </section>
+
+    <!-- CRA $30,000 GST Threshold Progress Bars -->
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">CRA $30,000 Small-Supplier Threshold Monitor</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Triggers if either bar exceeds $30,000</span>
+      </div>
+
+      <div class="mt-4 grid gap-5 md:grid-cols-2">
+        <div>
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-600 dark:text-slate-400">Last 4 Consecutive Quarters</span>
+            <span id="bar4QLabel" class="font-semibold text-slate-900 dark:text-slate-100">$0 / $30,000 (0%)</span>
+          </div>
+          <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div id="bar4QFill" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-medium">
+            <span class="text-slate-600 dark:text-slate-400">Current Calendar Quarter</span>
+            <span id="bar1QLabel" class="font-semibold text-slate-900 dark:text-slate-100">$0 / $30,000 (0%)</span>
+          </div>
+          <div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+            <div id="bar1QFill" class="h-full rounded-full bg-blue-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Add Income Form + Ledger -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Income Entry</h2>
+        <form id="incomeForm" onsubmit="return false;" class="mt-4 space-y-3.5">
+          <div>
+            <label for="entryDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Date</label>
+            <input id="entryDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:[color-scheme:dark]" />
+          </div>
+          <div>
+            <label for="entrySource" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Source</label>
+            <select id="entrySource" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100">
+              <option value="Gigs / Events">Gigs / Events</option>
+              <option value="e-Transfer">e-Transfer</option>
+              <option value="Stripe">Stripe</option>
+              <option value="Cash / Busking">Cash / Busking</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="entryNote" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Client or Note</label>
+            <input id="entryNote" type="text" placeholder="e.g., Wedding set, App Pro sub" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
+          </div>
+          <div>
+            <label for="entryAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Gross Amount (CAD)</label>
+            <input id="entryAmount" type="number" step="0.01" min="0" required placeholder="275.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
+          </div>
+          <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
+            <input id="entryTaxable" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-emerald-500 dark:border-slate-700" />
+            Counts toward CRA $30k taxable supply
+          </label>
+          <button type="submit" id="submitBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+            + Add Income
+          </button>
+        </form>
+      </div>
+
+      <!-- Income Ledger Table -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Income Ledger</h2>
+          <span id="ledgerCount" class="text-xs text-slate-500 dark:text-slate-400">0 records</span>
+        </div>
+
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <th class="pb-2.5 pr-3">Date</th>
+                <th class="pb-2.5 pr-3">Source</th>
+                <th class="pb-2.5 pr-3">Client / Note</th>
+                <th class="pb-2.5 pr-3 text-right">Amount</th>
+                <th class="pb-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody" class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
+              <tr>
+                <td colspan="5" class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">No entries yet. Add your first income record on the left.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
+      Estimates only (2026 Federal, Provincial & Self-Employed CPP/CPP2). Not professional tax advice.
+    </p>
+    <nav class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-400 dark:text-slate-500">
+      <a href="/pricing" class="hover:text-slate-700 dark:hover:text-slate-300">Pricing</a>
+      <a href="/contact" class="hover:text-slate-700 dark:hover:text-slate-300">Contact</a>
+      <a href="/privacy" class="hover:text-slate-700 dark:hover:text-slate-300">Privacy</a>
+      <a href="/terms" class="hover:text-slate-700 dark:hover:text-slate-300">Terms</a>
+      <a href="/refunds" class="hover:text-slate-700 dark:hover:text-slate-300">Refunds</a>
+      <a href="mailto:support@juncreativeworks.com?subject=Tracker%20feedback" class="hover:text-slate-700 dark:hover:text-slate-300">Feedback</a>
+    </nav>
+  </main>
+
+  <!-- Magic Link Auth Modal -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Cloud Sync via Magic Link</h3>
+        <button type="button" id="closeAuthModalBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+        Enter your email to receive a passwordless sign-in link. Your entries will sync securely to Supabase.
+      </p>
+      <form id="magicLinkForm" onsubmit="return false;" class="mt-4 space-y-3">
+        <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+        <button type="submit" id="magicBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+          Send Magic Link
+        </button>
+      </form>
+      <p id="authMsg" class="mt-3 hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SUPABASE_URL = 'https://wywsxzcgtldkejbqurbc.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
+      const LOCAL_KEY = 'jcw_tax_tracker_entries_v1';
+      const PROV_KEY = 'jcw_tax_tracker_province_v1';
+
+      let sb = null;
+      let currentUser = null;
+      let entries = [];
+
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+      } catch (err) {
+        console.error('Supabase init failed:', err);
+      }
+
+      const FED_2026 = {
+        bpa: 16452,
+        brackets: [
+          [58523, 0.14],
+          [117045, 0.205],
+          [181440, 0.26],
+          [258482, 0.29],
+          [Infinity, 0.33]
+        ]
+      };
+
+      const PROV_2026 = {
+        AB: { bpa: 22323, brackets: [[60000, 0.08], [151234, 0.10], [181481, 0.12], [241974, 0.13], [362961, 0.14], [Infinity, 0.15]] },
+        BC: { bpa: 12932, brackets: [[49279, 0.0506], [98560, 0.077], [113158, 0.105], [137407, 0.1229], [186306, 0.147], [259829, 0.168], [Infinity, 0.205]] },
+        ON: { bpa: 12747, brackets: [[52886, 0.0505], [105775, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+        QC: { bpa: 18571, brackets: [[53255, 0.14], [106495, 0.19], [129590, 0.24], [Infinity, 0.2575]] },
+        MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+        SK: { bpa: 19491, brackets: [[53463, 0.105], [152750, 0.125], [Infinity, 0.145]] },
+        NS: { bpa: 11744, brackets: [[30507, 0.0879], [61015, 0.1495], [95883, 0.1667], [154650, 0.175], [Infinity, 0.21]] },
+        NB: { bpa: 13396, brackets: [[51306, 0.094], [102614, 0.14], [190060, 0.16], [Infinity, 0.195]] },
+        NL: { bpa: 11067, brackets: [[44192, 0.087], [88382, 0.145], [157792, 0.158], [220910, 0.178], [282214, 0.198], [Infinity, 0.218]] },
+        PE: { bpa: 14650, brackets: [[33328, 0.095], [64656, 0.1347], [105000, 0.166], [140000, 0.1762], [Infinity, 0.1875]] }
+      };
+
+      function calcBracketTax(income, brackets) {
+        if (income <= 0) return 0;
+        let tax = 0, prev = 0;
+        for (const [limit, rate] of brackets) {
+          if (income > prev) {
+            tax += (Math.min(income, limit) - prev) * rate;
+            prev = limit;
+          }
+        }
+        return tax;
+      }
+
+      function calc2026Taxes(grossIncome, province) {
+        if (grossIncome <= 0) return { fed: 0, prov: 0, cpp: 0, total: 0 };
+        const cppBaseEarnings = Math.max(0, Math.min(grossIncome, 74600) - 3500);
+        const cpp1Total = cppBaseEarnings * 0.119;
+        const cpp2Earnings = Math.max(0, Math.min(grossIncome, 85000) - 74600);
+        const cpp2Total = cpp2Earnings * 0.08;
+        const totalCpp = cpp1Total + cpp2Total;
+
+        const cppDeduction = (cpp1Total / 2) + (cppBaseEarnings * 0.01) + cpp2Total;
+        const taxableIncome = Math.max(0, grossIncome - cppDeduction);
+        const baseCppCredit = cppBaseEarnings * 0.0495;
+
+        const fedGross = calcBracketTax(taxableIncome, FED_2026.brackets);
+        const fedCredits = (FED_2026.bpa + baseCppCredit) * FED_2026.brackets[0][1];
+        const fed = Math.max(0, fedGross - fedCredits);
+
+        const pCfg = PROV_2026[province] || PROV_2026.AB;
+        const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
+        const provCredits = (pCfg.bpa + baseCppCredit) * pCfg.brackets[0][1];
+        const prov = Math.max(0, provGross - provCredits);
+
+        return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
+      }
+
+      function getQuarterBounds(date) {
+        const y = date.getFullYear();
+        const q = Math.floor(date.getMonth() / 3);
+        return {
+          qStart: new Date(y, q * 3, 1),
+          qEnd: new Date(y, q * 3 + 3, 0, 23, 59, 59),
+          rollingStart: new Date(y, q * 3 - 9, 1)
+        };
+      }
+
+      const fmt = (n) => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n || 0);
+      // Builds an element safely. Text goes in via textContent, so no HTML escaping
+      // (and no fragile HTML-entity codes) is needed anywhere in this file.
+      function el(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function showError(msg) {
+        document.getElementById('errorText').textContent = msg;
+        const banner = document.getElementById('errorBanner');
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+
+      function hideError() {
+        const banner = document.getElementById('errorBanner');
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+
+      function updateThemeButton() {
+        const isDark = document.documentElement.classList.contains('dark');
+        document.getElementById('themeToggleBtn').textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      }
+
+      function render() {
+        const prov = document.getElementById('provinceSelect').value;
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const { qStart, qEnd, rollingStart } = getQuarterBounds(now);
+
+        let grossYTD = 0, rolling4Q = 0, current1Q = 0;
+        entries.forEach((e) => {
+          const d = new Date(e.entry_date + 'T00:00:00');
+          const amt = parseFloat(e.gross_amount) || 0;
+          if (d.getFullYear() === currentYear) grossYTD += amt;
+          if (e.is_taxable_supply) {
+            if (d >= rollingStart && d <= qEnd) rolling4Q += amt;
+            if (d >= qStart && d <= qEnd) current1Q += amt;
+          }
+        });
+
+        const taxes = calc2026Taxes(grossYTD, prov);
+        const net = Math.max(0, grossYTD - taxes.total);
+        const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
+
+        document.getElementById('kpiGross').textContent = fmt(grossYTD);
+        document.getElementById('kpiCount').textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'} logged`;
+        document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
+        document.getElementById('kpiTaxSplit').textContent = `Fed ${fmt(taxes.fed)} · Prov ${fmt(taxes.prov)} · CPP ${fmt(taxes.cpp)}`;
+        document.getElementById('kpiNet').textContent = fmt(net);
+        document.getElementById('kpiEffRate').textContent = `Effective rate: ${effRate.toFixed(1)}%`;
+        document.getElementById('kpiRolling4Q').textContent = fmt(rolling4Q);
+
+        const remaining = Math.max(0, 30000 - rolling4Q);
+        document.getElementById('kpiRemaining').textContent = remaining > 0 ? `${fmt(remaining)} remaining` : 'Threshold exceeded!';
+
+        const pill = document.getElementById('gstStatusPill');
+        if (rolling4Q >= 30000 || current1Q >= 30000) {
+          pill.textContent = 'Register GST';
+          pill.className = 'rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-semibold text-red-700 dark:bg-red-950 dark:text-red-300';
+        } else if (rolling4Q >= 24000) {
+          pill.textContent = 'Approaching $30k';
+          pill.className = 'rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300';
+        } else {
+          pill.textContent = 'Under $30k';
+          pill.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        }
+
+        const pct4Q = Math.min(100, (rolling4Q / 30000) * 100);
+        const pct1Q = Math.min(100, (current1Q / 30000) * 100);
+        document.getElementById('bar4QLabel').textContent = `${fmt(rolling4Q)} / $30,000 (${pct4Q.toFixed(1)}%)`;
+        document.getElementById('bar4QFill').style.width = `${pct4Q}%`;
+        document.getElementById('bar4QFill').className = `h-full rounded-full transition-all duration-300 ${pct4Q >= 100 ? 'bg-red-500' : pct4Q >= 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+
+        document.getElementById('bar1QLabel').textContent = `${fmt(current1Q)} / $30,000 (${pct1Q.toFixed(1)}%)`;
+        document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
+        document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
+
+        document.getElementById('ledgerCount').textContent = `${entries.length} records`;
+        const tbody = document.getElementById('ledgerBody');
+        if (!entries.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">No entries yet. Add your first income record on the left.</td></tr>';
+          return;
+        }
+
+        const sorted = [...entries].sort((a, b) => b.entry_date.localeCompare(a.entry_date));
+        tbody.replaceChildren();
+        sorted.forEach((e) => {
+          const tr = el('tr', 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60');
+
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 font-mono text-xs text-slate-600 dark:text-slate-400', e.entry_date || ''));
+
+          const srcTd = el('td', 'whitespace-nowrap py-3 pr-3');
+          srcTd.appendChild(el('span', 'rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300', e.source || ''));
+          tr.appendChild(srcTd);
+
+          tr.appendChild(el('td', 'py-3 pr-3 text-xs text-slate-600 dark:text-slate-300', e.client_or_note || '—'));
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', fmt(e.gross_amount)));
+
+          const actTd = el('td', 'whitespace-nowrap py-3 text-right');
+          const btn = el('button', 'delete-btn text-xs font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300', 'Delete');
+          btn.type = 'button';
+          btn.dataset.deleteId = String(e.id);
+          actTd.appendChild(btn);
+          tr.appendChild(actTd);
+
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function loadData() {
+        hideError();
+        if (sb && currentUser) {
+          const { data, error } = await sb.from('income_entries').select('*').order('entry_date', { ascending: false });
+          if (error) return showError(`Load failed: ${error.message}`);
+          entries = data || [];
+
+          const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
+          if (prof && prof.province) document.getElementById('provinceSelect').value = prof.province;
+        } else {
+          try {
+            entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+          } catch {
+            entries = [];
+          }
+          const savedProv = localStorage.getItem(PROV_KEY);
+          if (savedProv) document.getElementById('provinceSelect').value = savedProv;
+        }
+        render();
+      }
+
+      async function addEntry(event) {
+        event.preventDefault();
+        hideError();
+        const dateVal = document.getElementById('entryDate').value;
+        const amtVal = parseFloat(document.getElementById('entryAmount').value);
+        if (!dateVal || isNaN(amtVal) || amtVal < 0) {
+          return showError('Please enter a valid date and gross amount.');
+        }
+
+        const record = {
+          entry_date: dateVal,
+          source: document.getElementById('entrySource').value,
+          client_or_note: document.getElementById('entryNote').value.trim(),
+          gross_amount: amtVal,
+          is_taxable_supply: document.getElementById('entryTaxable').checked
+        };
+
+        if (sb && currentUser) {
+          const { data, error } = await sb.from('income_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
+          if (error) return showError(`Save failed: ${error.message}`);
+          entries.unshift(data);
+        } else {
+          const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+          entries.unshift({ ...record, id });
+          localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        }
+
+        document.getElementById('entryNote').value = '';
+        document.getElementById('entryAmount').value = '';
+        render();
+      }
+
+      async function deleteEntry(id) {
+        hideError();
+        if (sb && currentUser) {
+          const { error } = await sb.from('income_entries').delete().eq('id', id);
+          if (error) return showError(`Delete failed: ${error.message}`);
+        }
+        entries = entries.filter((e) => String(e.id) !== String(id));
+        if (!currentUser) localStorage.setItem(LOCAL_KEY, JSON.stringify(entries));
+        render();
+      }
+
+      function exportCSV() {
+        if (!entries.length) return showError('No entries to export yet.');
+        const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
+        const rows = [...entries]
+          .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
+          .map((e) => [
+            e.entry_date,
+            `"${(e.source || '').replace(/"/g, '""')}"`,
+            `"${(e.client_or_note || '').replace(/"/g, '""')}"`,
+            Number(e.gross_amount).toFixed(2),
+            e.is_taxable_supply ? 'Yes' : 'No'
+          ].join(','));
+
+        const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `jun-creative-works-t2125-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function updateAuthUI() {
+        const badge = document.getElementById('syncBadge');
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncText');
+        const authBtn = document.getElementById('authBtn');
+        const signOutBtn = document.getElementById('signOutBtn');
+
+        if (currentUser) {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300';
+          dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+          text.textContent = 'Cloud Synced';
+          authBtn.classList.add('hidden');
+          signOutBtn.classList.remove('hidden');
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
+          dot.className = 'h-2 w-2 rounded-full bg-slate-400';
+          text.textContent = 'Local Mode';
+          authBtn.classList.remove('hidden');
+          signOutBtn.classList.add('hidden');
+        }
+      }
+
+      function init() {
+        updateThemeButton();
+        // Use the LOCAL date (toISOString() is UTC and can show tomorrow's date in the evening)
+        const today = new Date();
+        const localISO = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        document.getElementById('entryDate').value = localISO;
+
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          localStorage.setItem('jcw_theme', isDark ? 'dark' : 'light');
+          updateThemeButton();
+        });
+
+        document.getElementById('incomeForm').addEventListener('submit', addEntry);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('closeErrorBtn').addEventListener('click', hideError);
+
+        document.getElementById('provinceSelect').addEventListener('change', async () => {
+          const province = document.getElementById('provinceSelect').value;
+          localStorage.setItem(PROV_KEY, province);
+          if (sb && currentUser) {
+            const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, province });
+            if (error) showError(`Profile save failed: ${error.message}`);
+          }
+          render();
+        });
+
+        document.getElementById('ledgerBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('.delete-btn');
+          if (btn) deleteEntry(btn.getAttribute('data-delete-id'));
+        });
+
+        const modal = document.getElementById('authModal');
+        document.getElementById('authBtn').addEventListener('click', () => {
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        });
+        document.getElementById('closeAuthModalBtn').addEventListener('click', () => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        });
+
+        document.getElementById('magicLinkForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideError();
+          if (!sb) return showError('Supabase client failed to load. Check your connection.');
+          const email = document.getElementById('authEmail').value.trim();
+          const { error } = await sb.auth.signInWithOtp({
+            email,
+            // Send the user back to THIS page (works on username.github.io/repo-name/)
+            options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          });
+          if (error) return showError(error.message);
+          const msg = document.getElementById('authMsg');
+          msg.textContent = 'Check your email for the magic sign-in link.';
+          msg.classList.remove('hidden');
+        });
+
+        document.getElementById('signOutBtn').addEventListener('click', async () => {
+          if (sb) await sb.auth.signOut(); // triggers onAuthStateChange -> reload
+          currentUser = null;
+          updateAuthUI();
+          if (!sb) loadData();
+        });
+
+        if (sb) {
+          // onAuthStateChange also fires INITIAL_SESSION on page load, so a separate
+          // getSession() call isn't needed (it caused a double load).
+          // Supabase calls inside this callback must be deferred with setTimeout,
+          // otherwise they can deadlock the auth client.
+          sb.auth.onAuthStateChange((_event, session) => {
+            currentUser = session?.user || null;
+            updateAuthUI();
+            setTimeout(() => { loadData(); }, 0);
+          });
+        } else {
+          updateAuthUI();
+          loadData();
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

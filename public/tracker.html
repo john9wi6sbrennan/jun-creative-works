@@ -215,6 +215,16 @@
     </section>
 
 
+    <!-- Deduction Rules -->
+    <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Deduction Rules</h2>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Enter expenses at full price. These rules work out the deductible part for you.</span>
+      </div>
+      <div id="rulesList" class="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3"></div>
+      <p id="rulesSaved" class="mt-3 hidden text-[11px] text-emerald-600 dark:text-emerald-400">Rules saved.</p>
+    </section>
+
     <!-- Business Expenses -->
     <section class="mt-6 grid gap-6 lg:grid-cols-3">
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
@@ -235,19 +245,15 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="expAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Amount paid (CAD)</label>
+              <label for="expAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Full price paid (CAD)</label>
               <input id="expAmount" type="number" step="0.01" min="0" required placeholder="45.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
             </div>
             <div>
-              <label for="expPct" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Business use %</label>
-              <input id="expPct" type="number" step="1" min="1" max="100" value="100" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+              <label for="expPct" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Override % <span class="font-normal text-slate-400">(optional)</span></label>
+              <input id="expPct" type="number" step="1" min="1" max="100" placeholder="Auto" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
             </div>
           </div>
-          <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
-            <input id="expCapital" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-emerald-500 dark:border-slate-700" />
-            Equipment I'll use for years (instrument, PA, laptop)
-          </label>
-          <p class="-mt-1.5 text-[11px] leading-snug text-slate-400 dark:text-slate-500">Equipment is claimed a bit each year (capital cost allowance), not all at once. The tracker estimates 20% a year, half in the first year.</p>
+          <p id="expRuleHint" class="rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-snug text-slate-500 dark:bg-slate-950 dark:text-slate-400"></p>
           <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
             + Add Expense
           </button>
@@ -340,11 +346,61 @@
         { key: 'travel', label: 'Travel (parking, transit, hotels)', line: '9200', factor: 1 },
         { key: 'phone', label: 'Telephone & internet', line: '9220', factor: 1 },
         { key: 'vehicle', label: 'Motor vehicle (gas, insurance, repairs)', line: '9281', factor: 1 },
+        { key: 'home', label: 'Business-use-of-home (rent, utilities)', line: '9945', factor: 1 },
         { key: 'other', label: 'Other expenses', line: '9270', factor: 1 },
         { key: 'equipment', label: 'Equipment (capital cost allowance)', line: '9936', factor: 1 }
       ];
       const CATEGORY_BY_KEY = Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c.key, c]));
       const CCA_RATE = 0.20; // Class 8 (most music gear); half-year rule in the year bought
+
+      // Deduction rules. 'fixed' rules are CRA rules and always apply; 'pct' rules are the
+      // person's own business-use share, which they can switch off (then 100% counts).
+      const RULE_DEFS = [
+        { key: 'meals', kind: 'fixed', title: 'Meals & entertainment', text: 'CRA lets you deduct 50% of meals and entertainment.' },
+        { key: 'phone', kind: 'pct', title: 'Phone & internet', text: 'Share of your phone and internet used for the business.', defaultPct: 50 },
+        { key: 'vehicle', kind: 'pct', title: 'Motor vehicle', text: 'Business km ÷ total km driven in the year.', defaultPct: 50 },
+        { key: 'home', kind: 'pct', title: 'Business-use-of-home', text: 'Share of your home used for the business (e.g. practice room).', defaultPct: 10 },
+        { key: 'equipment', kind: 'fixed', title: 'Equipment', text: 'Spread over years: 20% a year, half in the year bought (estimate).' }
+      ];
+      const RULES_KEY = 'jcw_tax_tracker_rules_v1';
+      let rules = defaultRules();
+
+      function defaultRules() {
+        const r = {};
+        RULE_DEFS.filter((d) => d.kind === 'pct').forEach((d) => { r[d.key] = { on: true, pct: d.defaultPct }; });
+        return r;
+      }
+      function mergeRules(saved) {
+        const r = defaultRules();
+        if (saved && typeof saved === 'object') {
+          Object.keys(r).forEach((k) => {
+            const v = saved[k];
+            if (v && typeof v === 'object') {
+              if (typeof v.on === 'boolean') r[k].on = v.on;
+              const pct = Number(v.pct);
+              if (pct > 0 && pct <= 100) r[k].pct = pct;
+            }
+          });
+        }
+        return r;
+      }
+      // Business-use % for an expense: its own override if it has one, else the category's rule.
+      function effectivePct(x) {
+        const own = x.business_pct;
+        if (own !== null && own !== undefined && own !== '') return parseFloat(own) || 0;
+        const rule = rules[x.category];
+        return rule && rule.on ? rule.pct : 100;
+      }
+      function isCapitalExpense(x) { return x.category === 'equipment' || x.is_capital === true; }
+      function ruleNote(x) {
+        const own = x.business_pct;
+        const notes = [];
+        if (own !== null && own !== undefined && own !== '') notes.push(`${parseFloat(own)}% business (your override)`);
+        else if (rules[x.category] && rules[x.category].on) notes.push(`${rules[x.category].pct}% business (rule)`);
+        if (x.category === 'meals') notes.push('50% CRA meal rule');
+        if (isCapitalExpense(x)) notes.push('CCA: 20%/yr');
+        return notes.join(' · ');
+      }
 
       let sb = null;
       let currentUser = null;
@@ -484,7 +540,7 @@
       }
 
       function expenseYear(x) { return parseInt((x.expense_date || '').slice(0, 4), 10); }
-      function businessPart(x) { return (parseFloat(x.amount) || 0) * (parseFloat(x.business_pct) || 0) / 100; }
+      function businessPart(x) { return (parseFloat(x.amount) || 0) * effectivePct(x) / 100; }
 
       // Capital cost allowance claimed in `year` for one equipment purchase:
       // half the rate in the year bought, then the rate on what is left each year.
@@ -501,7 +557,7 @@
       }
 
       function deductibleOf(x, year) {
-        if (x.is_capital) return ccaForYear(x, year);
+        if (isCapitalExpense(x)) return ccaForYear(x, year);
         if (expenseYear(x) !== year) return 0;
         const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
         return businessPart(x) * cat.factor;
@@ -510,7 +566,7 @@
       function calcDeductions(year) {
         let current = 0, cca = 0, paid = 0;
         expenses.forEach((x) => {
-          if (x.is_capital) cca += ccaForYear(x, year);
+          if (isCapitalExpense(x)) cca += ccaForYear(x, year);
           else current += deductibleOf(x, year);
           if (expenseYear(x) === year) paid += businessPart(x);
         });
@@ -690,12 +746,13 @@
           const catTd = el('td', 'py-3 pr-3');
           catTd.appendChild(el('span', 'rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300', `${cat.label} · ${cat.line}`));
           tr.appendChild(catTd);
-          const pct = parseFloat(x.business_pct);
-          const descText = (x.description || '—') + (pct < 100 ? ` (${pct}% business)` : '');
-          tr.appendChild(el('td', 'py-3 pr-3 text-xs text-slate-600 dark:text-slate-300', descText));
+          const descTd = el('td', 'py-3 pr-3 text-xs text-slate-600 dark:text-slate-300', x.description || '—');
+          const note = ruleNote(x);
+          if (note) descTd.appendChild(el('div', 'mt-0.5 text-[11px] text-slate-400 dark:text-slate-500', note));
+          tr.appendChild(descTd);
           tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right text-slate-700 dark:text-slate-300', fmt(x.amount)));
           const dedNow = deductibleOf(x, taxYear);
-          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', x.is_capital ? `${fmt(dedNow)} (${taxYear} CCA)` : fmt(dedNow)));
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', isCapitalExpense(x) ? `${fmt(dedNow)} (${taxYear} CCA)` : fmt(dedNow)));
           const actTd = el('td', 'whitespace-nowrap py-3 text-right');
           const btn = el('button', 'exp-delete-btn text-xs font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300', 'Delete');
           btn.type = 'button';
@@ -711,17 +768,18 @@
         hideError();
         const dateVal = document.getElementById('expDate').value;
         const amtVal = parseFloat(document.getElementById('expAmount').value);
-        const pctVal = parseFloat(document.getElementById('expPct').value);
+        const pctRaw = document.getElementById('expPct').value.trim();
+        const pctVal = pctRaw === '' ? null : parseFloat(pctRaw);
         if (!dateVal || isNaN(amtVal) || amtVal < 0) return showError('Please enter a valid date and amount for the expense.');
-        if (isNaN(pctVal) || pctVal <= 0 || pctVal > 100) return showError('Business use must be between 1% and 100%.');
-        const isCapital = document.getElementById('expCapital').checked;
+        if (pctVal !== null && (isNaN(pctVal) || pctVal <= 0 || pctVal > 100)) return showError('Override % must be between 1 and 100, or left blank to use the rule.');
+        const category = document.getElementById('expCategory').value;
         const record = {
           expense_date: dateVal,
-          category: isCapital ? 'equipment' : document.getElementById('expCategory').value,
+          category,
           description: document.getElementById('expDesc').value.trim(),
           amount: amtVal,
           business_pct: pctVal,
-          is_capital: isCapital
+          is_capital: category === 'equipment'
         };
         if (sb && currentUser) {
           const { data, error } = await sb.from('expense_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
@@ -734,9 +792,8 @@
         }
         document.getElementById('expDesc').value = '';
         document.getElementById('expAmount').value = '';
-        document.getElementById('expPct').value = '100';
-        document.getElementById('expCapital').checked = false;
-        syncCapitalCategory();
+        document.getElementById('expPct').value = '';
+        updateRuleHint();
         render();
       }
 
@@ -751,16 +808,74 @@
         render();
       }
 
-      // Ticking "Equipment" switches the category to Equipment (CCA) and locks it.
-      function syncCapitalCategory() {
-        const sel = document.getElementById('expCategory');
-        if (document.getElementById('expCapital').checked) {
-          sel.value = 'equipment';
-          sel.disabled = true;
-        } else {
-          sel.disabled = false;
-          if (sel.value === 'equipment') sel.value = 'supplies';
-        }
+      // Shows, under the form, which rule the chosen category will use.
+      function updateRuleHint() {
+        const key = document.getElementById('expCategory').value;
+        const def = RULE_DEFS.find((d) => d.key === key);
+        const hint = document.getElementById('expRuleHint');
+        let text;
+        if (key === 'meals') text = 'Rule: 50% of the business part is deductible (CRA meal rule).';
+        else if (key === 'equipment') text = 'Rule: claimed over years as capital cost allowance, about 10% of the price this year, then 20% of what is left each year.';
+        else if (def && def.kind === 'pct') {
+          const r = rules[key];
+          text = r.on ? `Rule: ${r.pct}% counts as business use. Change it in Deduction Rules, or type an override.` : 'Rule is off: 100% counts. Turn it on in Deduction Rules, or type an override.';
+        } else text = '100% deductible. Type an override if part of it was personal.';
+        hint.textContent = text;
+        document.getElementById('expPct').placeholder = (def && def.kind === 'pct' && rules[key].on) ? `Auto (${rules[key].pct}%)` : 'Auto (100%)';
+      }
+
+      function renderRules() {
+        const list = document.getElementById('rulesList');
+        list.replaceChildren();
+        RULE_DEFS.forEach((d) => {
+          const card = el('div', 'rounded-xl border border-slate-200 p-3 dark:border-slate-800');
+          const head = el('div', 'flex items-center justify-between gap-2');
+          head.appendChild(el('p', 'text-xs font-semibold text-slate-900 dark:text-white', d.title));
+          if (d.kind === 'pct') {
+            const toggle = document.createElement('label');
+            toggle.className = 'flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = rules[d.key].on;
+            cb.className = 'h-4 w-4 accent-emerald-500';
+            cb.dataset.ruleToggle = d.key;
+            toggle.appendChild(cb);
+            toggle.appendChild(document.createTextNode('On'));
+            head.appendChild(toggle);
+          } else {
+            head.appendChild(el('span', 'rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400', 'Always on'));
+          }
+          card.appendChild(head);
+          card.appendChild(el('p', 'mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400', d.text));
+          if (d.kind === 'pct') {
+            const row = el('div', 'mt-2 flex items-center gap-2');
+            const input = document.createElement('input');
+            input.type = 'number'; input.min = '1'; input.max = '100'; input.step = '1';
+            input.value = String(rules[d.key].pct);
+            input.disabled = !rules[d.key].on;
+            input.dataset.rulePct = d.key;
+            input.className = 'w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-sm text-slate-900 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100';
+            row.appendChild(input);
+            row.appendChild(el('span', 'text-xs text-slate-500 dark:text-slate-400', '% business use'));
+            card.appendChild(row);
+          }
+          list.appendChild(card);
+        });
+      }
+
+      let rulesSaveTimer = null;
+      function saveRules() {
+        try { localStorage.setItem(RULES_KEY, JSON.stringify(rules)); } catch { /* storage may be unavailable */ }
+        clearTimeout(rulesSaveTimer);
+        rulesSaveTimer = setTimeout(async () => {
+          const saved = document.getElementById('rulesSaved');
+          if (sb && currentUser) {
+            const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, expense_rules: rules });
+            if (error) return showError(`Rules save failed: ${error.message}`);
+          }
+          saved.classList.remove('hidden');
+          setTimeout(() => saved.classList.add('hidden'), 1500);
+        }, 500);
       }
 
       // Sets the province menu from a saved value. Quebec is hidden for now, so a
@@ -785,8 +900,9 @@
           if (error) return showError(`Load failed: ${error.message}`);
           entries = data || [];
 
-          const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
+          const { data: prof } = await sb.from('tax_profiles').select('province, expense_rules').eq('user_id', currentUser.id).maybeSingle();
           if (prof && prof.province) applySavedProvince(prof.province);
+          rules = mergeRules(prof && prof.expense_rules);
 
           const { data: exp, error: expError } = await sb.from('expense_entries').select('*').order('expense_date', { ascending: false });
           if (expError) showError(`Expenses failed to load: ${expError.message}`);
@@ -804,7 +920,10 @@
           }
           const savedProv = localStorage.getItem(PROV_KEY);
           applySavedProvince(savedProv);
+          try { rules = mergeRules(JSON.parse(localStorage.getItem(RULES_KEY) || 'null')); } catch { rules = defaultRules(); }
         }
+        renderRules();
+        updateRuleHint();
         render();
       }
 
@@ -872,7 +991,7 @@
           .map((x) => {
             const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
             return [x.expense_date, csvCell(cat.label), cat.line, csvCell(x.description), Number(x.amount).toFixed(2),
-              Number(x.business_pct).toFixed(0), deductibleOf(x, taxYear).toFixed(2)].join(',');
+              effectivePct(x).toFixed(0), deductibleOf(x, taxYear).toFixed(2)].join(',');
           });
         const byLine = {};
         expenses.forEach((x) => {
@@ -949,7 +1068,21 @@
 
         document.getElementById('incomeForm').addEventListener('submit', addEntry);
         document.getElementById('expenseForm').addEventListener('submit', addExpense);
-        document.getElementById('expCapital').addEventListener('change', syncCapitalCategory);
+        document.getElementById('expCategory').addEventListener('change', updateRuleHint);
+        document.getElementById('rulesList').addEventListener('change', (e) => {
+          const t = e.target;
+          if (t.dataset.ruleToggle) {
+            rules[t.dataset.ruleToggle].on = t.checked;
+          } else if (t.dataset.rulePct) {
+            const v = Math.round(Number(t.value));
+            if (!(v >= 1 && v <= 100)) { t.value = String(rules[t.dataset.rulePct].pct); return showError('A business-use % must be between 1 and 100.'); }
+            rules[t.dataset.rulePct].pct = v;
+          } else return;
+          saveRules();
+          renderRules();
+          updateRuleHint();
+          render();
+        });
         document.getElementById('expBody').addEventListener('click', (e) => {
           const btn = e.target.closest('.exp-delete-btn');
           if (btn) deleteExpense(btn.getAttribute('data-delete-id'));

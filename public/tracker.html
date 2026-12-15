@@ -65,7 +65,6 @@
           <option value="AB">Alberta (AB)</option>
           <option value="BC">British Columbia (BC)</option>
           <option value="ON">Ontario (ON)</option>
-          <option value="QC">Quebec (QC)</option>
           <option value="MB">Manitoba (MB)</option>
           <option value="SK">Saskatchewan (SK)</option>
           <option value="NS">Nova Scotia (NS)</option>
@@ -277,6 +276,7 @@
         AB: { bpa: 22769, brackets: [[61200, 0.08], [154259, 0.10], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]] },
         BC: { bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]] },
         ON: { bpa: 12989, brackets: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+        // Quebec is hidden from the province menu for now (no QPP or federal abatement yet).
         QC: { bpa: 18952, brackets: [[54345, 0.14], [108680, 0.19], [132245, 0.24], [Infinity, 0.2575]] },
         MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
         SK: { bpa: 20381, brackets: [[54532, 0.105], [155805, 0.125], [Infinity, 0.145]] },
@@ -459,6 +459,21 @@
         });
       }
 
+      // Sets the province menu from a saved value. Quebec is hidden for now, so a
+      // saved QC (or any unknown code) falls back to Alberta with a notice.
+      function applySavedProvince(code) {
+        const select = document.getElementById('provinceSelect');
+        if (!code) return;
+        if ([...select.options].some((o) => o.value === code)) {
+          select.value = code;
+        } else {
+          select.value = 'AB';
+          if (code === 'QC') {
+            showError('Quebec tax estimates are temporarily unavailable, so Alberta rates are shown. The $30k small-supplier monitor still works for Quebec.');
+          }
+        }
+      }
+
       async function loadData() {
         hideError();
         if (sb && currentUser) {
@@ -467,7 +482,7 @@
           entries = data || [];
 
           const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
-          if (prof && prof.province) document.getElementById('provinceSelect').value = prof.province;
+          if (prof && prof.province) applySavedProvince(prof.province);
         } else {
           try {
             entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
@@ -475,7 +490,7 @@
             entries = [];
           }
           const savedProv = localStorage.getItem(PROV_KEY);
-          if (savedProv) document.getElementById('provinceSelect').value = savedProv;
+          applySavedProvince(savedProv);
         }
         render();
       }

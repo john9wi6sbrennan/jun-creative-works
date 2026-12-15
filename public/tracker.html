@@ -89,6 +89,7 @@
         <p id="kpiGrossLabel" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Gross Income</p>
         <p id="kpiGross" class="mt-2 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">$0.00</p>
         <p id="kpiCount" class="mt-1 text-xs text-slate-500 dark:text-slate-400">0 entries logged</p>
+        <p id="kpiNetIncome" class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Expenses $0.00 · Taxed on $0.00</p>
       </div>
 
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -159,6 +160,8 @@
               <option value="e-Transfer">e-Transfer</option>
               <option value="Stripe">Stripe</option>
               <option value="Cash / Busking">Cash / Busking</option>
+              <option value="Tips (voluntary)">Tips (voluntary)</option>
+              <option value="Deposit (future event)">Deposit (future event)</option>
               <option value="Other">Other</option>
             </select>
           </div>
@@ -174,6 +177,9 @@
             <input id="entryTaxable" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-emerald-500 dark:border-slate-700" />
             Counts toward CRA $30k taxable supply
           </label>
+          <p id="entryTaxableHint" class="-mt-1.5 text-[11px] leading-snug text-slate-400 dark:text-slate-500">
+            Untick for voluntary tips: they usually aren't taxable sales. Deposits for future gigs count when you receive them.
+          </p>
           <button type="submit" id="submitBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
             + Add Income
           </button>
@@ -208,8 +214,76 @@
       </div>
     </section>
 
+
+    <!-- Business Expenses -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Business Expense</h2>
+        <p class="mt-1 text-[11px] leading-snug text-slate-400 dark:text-slate-500">Expenses lower the income your tax and CPP are calculated on. They don't change the $30k GST test.</p>
+        <form id="expenseForm" onsubmit="return false;" class="mt-4 space-y-3.5">
+          <div>
+            <label for="expDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Date paid</label>
+            <input id="expDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:[color-scheme:dark]" />
+          </div>
+          <div>
+            <label for="expCategory" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Category (T2125 line)</label>
+            <select id="expCategory" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"></select>
+          </div>
+          <div>
+            <label for="expDesc" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Description</label>
+            <input id="expDesc" type="text" placeholder="e.g., Guitar strings, gas to Okotoks" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="expAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Amount paid (CAD)</label>
+              <input id="expAmount" type="number" step="0.01" min="0" required placeholder="45.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
+            </div>
+            <div>
+              <label for="expPct" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Business use %</label>
+              <input id="expPct" type="number" step="1" min="1" max="100" value="100" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
+            <input id="expCapital" type="checkbox" class="h-4 w-4 rounded border-slate-300 accent-emerald-500 dark:border-slate-700" />
+            Equipment I'll use for years (instrument, PA, laptop)
+          </label>
+          <p class="-mt-1.5 text-[11px] leading-snug text-slate-400 dark:text-slate-500">Equipment is claimed a bit each year (capital cost allowance), not all at once. The tracker estimates 20% a year, half in the first year.</p>
+          <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+            + Add Expense
+          </button>
+        </form>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Expense Ledger</h2>
+          <span id="expCount" class="text-xs text-slate-500 dark:text-slate-400">0 records</span>
+        </div>
+        <p id="expSummary" class="mt-1 text-xs text-slate-500 dark:text-slate-400"></p>
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">
+                <th class="pb-2.5 pr-3">Date</th>
+                <th class="pb-2.5 pr-3">Category</th>
+                <th class="pb-2.5 pr-3">Description</th>
+                <th class="pb-2.5 pr-3 text-right">Paid</th>
+                <th class="pb-2.5 pr-3 text-right">Deductible</th>
+                <th class="pb-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="expBody" class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-300">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">No expenses yet. Add strings, travel, fees and gear on the left.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <p class="mt-8 text-center text-xs text-slate-400 dark:text-slate-500">
-      Estimates only (federal tax, provincial tax and self-employed CPP/CPP2 for the selected tax year). Not professional tax advice.
+      Estimates only (federal tax, provincial tax and self-employed CPP/CPP2 on income after expenses, for the selected tax year). Not professional tax advice.
     </p>
     <nav class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-400 dark:text-slate-500">
       <a href="/pricing" class="hover:text-slate-700 dark:hover:text-slate-300">Pricing</a>
@@ -247,6 +321,30 @@
       const SUPABASE_KEY = 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs';
       const LOCAL_KEY = 'jcw_tax_tracker_entries_v1';
       const PROV_KEY = 'jcw_tax_tracker_province_v1';
+      const EXP_LOCAL_KEY = 'jcw_tax_tracker_expenses_v1';
+      let expenses = [];
+
+      // Expense categories, keyed to the lines of CRA Form T2125.
+      // factor: share of the business portion that is deductible (meals are 50%).
+      const EXPENSE_CATEGORIES = [
+        { key: 'advertising', label: 'Advertising & promotion', line: '8521', factor: 1 },
+        { key: 'meals', label: 'Meals & entertainment (50%)', line: '8523', factor: 0.5 },
+        { key: 'insurance', label: 'Insurance', line: '8690', factor: 1 },
+        { key: 'fees', label: 'Bank & payment processing fees', line: '8710', factor: 1 },
+        { key: 'licences', label: 'Business taxes, licences & memberships', line: '8760', factor: 1 },
+        { key: 'office', label: 'Office expenses & software', line: '8810', factor: 1 },
+        { key: 'supplies', label: 'Supplies (strings, cables, picks)', line: '8811', factor: 1 },
+        { key: 'professional', label: 'Legal & accounting fees', line: '8860', factor: 1 },
+        { key: 'rent', label: 'Rent (rehearsal space, gear rental)', line: '8910', factor: 1 },
+        { key: 'repairs', label: 'Repairs & maintenance', line: '8960', factor: 1 },
+        { key: 'travel', label: 'Travel (parking, transit, hotels)', line: '9200', factor: 1 },
+        { key: 'phone', label: 'Telephone & internet', line: '9220', factor: 1 },
+        { key: 'vehicle', label: 'Motor vehicle (gas, insurance, repairs)', line: '9281', factor: 1 },
+        { key: 'other', label: 'Other expenses', line: '9270', factor: 1 },
+        { key: 'equipment', label: 'Equipment (capital cost allowance)', line: '9936', factor: 1 }
+      ];
+      const CATEGORY_BY_KEY = Object.fromEntries(EXPENSE_CATEGORIES.map((c) => [c.key, c]));
+      const CCA_RATE = 0.20; // Class 8 (most music gear); half-year rule in the year bought
 
       let sb = null;
       let currentUser = null;
@@ -273,7 +371,7 @@
       const PROV_2026 = {
         AB: { bpa: 22769, brackets: [[61200, 0.08], [154259, 0.10], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]] },
         BC: { bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]] },
-        ON: { bpa: 12989, brackets: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+        ON: { bpa: 12989, brackets: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], ontario: { surtax: [[5818, 0.20], [7446, 0.36]], reductionBasic: 300 } },
         // Quebec is hidden from the province menu for now (no QPP or federal abatement yet).
         QC: { bpa: 18952, brackets: [[54345, 0.14], [108680, 0.19], [132245, 0.24], [Infinity, 0.2575]] },
         MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
@@ -303,7 +401,8 @@
           // in January from CRA's 2027 provincial rate page.
           prov: {
             AB: { bpa: 23225, brackets: [[62424, 0.08], [157344, 0.10], [188813, 0.12], [251750, 0.13], [377625, 0.14], [Infinity, 0.15]] },
-            ON: { bpa: 13261, brackets: [[55023, 0.0505], [110049, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]] },
+            // ON 2027 surtax thresholds as reported from CRA T4127 (124th ed.); tax reduction indexed by 2.1% (estimate).
+            ON: { bpa: 13261, brackets: [[55023, 0.0505], [110049, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], ontario: { surtax: [[5940, 0.20], [7603, 0.36]], reductionBasic: 306 } },
             MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] }
           }
         }
@@ -318,6 +417,26 @@
         if (netIncome <= lo) return fed.bpaMax;
         if (netIncome >= hi) return fed.bpaMin;
         return fed.bpaMax - (fed.bpaMax - fed.bpaMin) * (netIncome - lo) / (hi - lo);
+      }
+
+      // Ontario Health Premium, by taxable income (not indexed).
+      function ontarioHealthPremium(ti) {
+        if (ti <= 20000) return 0;
+        if (ti <= 36000) return Math.min(300, 0.06 * (ti - 20000));
+        if (ti <= 48000) return Math.min(450, 300 + 0.06 * (ti - 36000));
+        if (ti <= 72000) return Math.min(600, 450 + 0.25 * (ti - 48000));
+        if (ti <= 200000) return Math.min(750, 600 + 0.25 * (ti - 72000));
+        return Math.min(900, 750 + 0.25 * (ti - 200000));
+      }
+
+      // Ontario: surtax on basic Ontario tax, then the low-income tax reduction, then the Health Premium.
+      function applyOntario(basicTax, taxableIncome, cfg) {
+        let surtax = 0;
+        for (const [threshold, rate] of cfg.surtax) surtax += Math.max(0, basicTax - threshold) * rate;
+        let tax = basicTax + surtax;
+        const reduction = Math.min(tax, Math.max(0, 2 * cfg.reductionBasic - tax));
+        tax -= reduction;
+        return tax + ontarioHealthPremium(taxableIncome);
       }
 
       function calcBracketTax(income, brackets) {
@@ -358,9 +477,44 @@
 
         const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
         const provBpa = province === 'YT' ? fedBpa : pCfg.bpa;
-        const prov = Math.max(0, provGross - (provBpa + baseCppCredit) * pCfg.brackets[0][1]);
+        let prov = Math.max(0, provGross - (provBpa + baseCppCredit) * pCfg.brackets[0][1]);
+        if (pCfg.ontario) prov = applyOntario(prov, taxableIncome, pCfg.ontario);
 
         return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
+      }
+
+      function expenseYear(x) { return parseInt((x.expense_date || '').slice(0, 4), 10); }
+      function businessPart(x) { return (parseFloat(x.amount) || 0) * (parseFloat(x.business_pct) || 0) / 100; }
+
+      // Capital cost allowance claimed in `year` for one equipment purchase:
+      // half the rate in the year bought, then the rate on what is left each year.
+      function ccaForYear(x, year) {
+        const bought = expenseYear(x);
+        if (!bought || year < bought) return 0;
+        let ucc = businessPart(x);
+        for (let y = bought; y <= year; y++) {
+          const claim = ucc * CCA_RATE * (y === bought ? 0.5 : 1);
+          if (y === year) return claim;
+          ucc -= claim;
+        }
+        return 0;
+      }
+
+      function deductibleOf(x, year) {
+        if (x.is_capital) return ccaForYear(x, year);
+        if (expenseYear(x) !== year) return 0;
+        const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
+        return businessPart(x) * cat.factor;
+      }
+
+      function calcDeductions(year) {
+        let current = 0, cca = 0, paid = 0;
+        expenses.forEach((x) => {
+          if (x.is_capital) cca += ccaForYear(x, year);
+          else current += deductibleOf(x, year);
+          if (expenseYear(x) === year) paid += businessPart(x);
+        });
+        return { current, cca, total: current + cca, paid };
       }
 
       function getQuarterBounds(date) {
@@ -433,7 +587,10 @@
           }
         });
 
-        const taxes = calcTaxes(grossYTD, prov, taxYear);
+        const ded = calcDeductions(taxYear);
+        const netIncome = Math.max(0, grossYTD - ded.total);
+        const taxes = calcTaxes(netIncome, prov, taxYear);
+        document.getElementById('kpiNetIncome').textContent = `Expenses ${fmt(ded.total)} · Taxed on ${fmt(netIncome)}`;
 
         document.getElementById('kpiGrossLabel').textContent = `${taxYear} Gross Income`;
         document.getElementById('kpiTaxLabel').textContent = `${taxYear} Est. Tax + CPP`;
@@ -441,7 +598,7 @@
         document.getElementById('kpiCount').textContent = `${yearCount} ${yearCount === 1 ? 'entry' : 'entries'} in ${taxYear}`;
 
         if (taxes) {
-          const net = Math.max(0, grossYTD - taxes.total);
+          const net = Math.max(0, grossYTD - ded.paid - taxes.total);
           const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
           document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
           document.getElementById('kpiTaxSplit').textContent = `Fed ${fmt(taxes.fed)} · Prov ${fmt(taxes.prov)} · CPP ${fmt(taxes.cpp)}`;
@@ -481,6 +638,7 @@
         document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
         document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
 
+        renderExpenses(taxYear, ded);
         document.getElementById('ledgerCount').textContent = `${entries.length} records`;
         const tbody = document.getElementById('ledgerBody');
         if (!entries.length) {
@@ -513,6 +671,98 @@
         });
       }
 
+      function renderExpenses(taxYear, ded) {
+        document.getElementById('expCount').textContent = `${expenses.length} records`;
+        document.getElementById('expSummary').textContent = expenses.length
+          ? `${taxYear}: ${fmt(ded.current)} in expenses + ${fmt(ded.cca)} equipment (CCA estimate) = ${fmt(ded.total)} deductible`
+          : '';
+        const tbody = document.getElementById('expBody');
+        if (!expenses.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-xs text-slate-400 dark:text-slate-500">No expenses yet. Add strings, travel, fees and gear on the left.</td></tr>';
+          return;
+        }
+        const sorted = [...expenses].sort((a, b) => b.expense_date.localeCompare(a.expense_date));
+        tbody.replaceChildren();
+        sorted.forEach((x) => {
+          const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
+          const tr = el('tr', 'hover:bg-slate-50/80 dark:hover:bg-slate-800/60');
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 font-mono text-xs text-slate-600 dark:text-slate-400', x.expense_date || ''));
+          const catTd = el('td', 'py-3 pr-3');
+          catTd.appendChild(el('span', 'rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300', `${cat.label} · ${cat.line}`));
+          tr.appendChild(catTd);
+          const pct = parseFloat(x.business_pct);
+          const descText = (x.description || '—') + (pct < 100 ? ` (${pct}% business)` : '');
+          tr.appendChild(el('td', 'py-3 pr-3 text-xs text-slate-600 dark:text-slate-300', descText));
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right text-slate-700 dark:text-slate-300', fmt(x.amount)));
+          const dedNow = deductibleOf(x, taxYear);
+          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', x.is_capital ? `${fmt(dedNow)} (${taxYear} CCA)` : fmt(dedNow)));
+          const actTd = el('td', 'whitespace-nowrap py-3 text-right');
+          const btn = el('button', 'exp-delete-btn text-xs font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300', 'Delete');
+          btn.type = 'button';
+          btn.dataset.deleteId = String(x.id);
+          actTd.appendChild(btn);
+          tr.appendChild(actTd);
+          tbody.appendChild(tr);
+        });
+      }
+
+      async function addExpense(event) {
+        event.preventDefault();
+        hideError();
+        const dateVal = document.getElementById('expDate').value;
+        const amtVal = parseFloat(document.getElementById('expAmount').value);
+        const pctVal = parseFloat(document.getElementById('expPct').value);
+        if (!dateVal || isNaN(amtVal) || amtVal < 0) return showError('Please enter a valid date and amount for the expense.');
+        if (isNaN(pctVal) || pctVal <= 0 || pctVal > 100) return showError('Business use must be between 1% and 100%.');
+        const isCapital = document.getElementById('expCapital').checked;
+        const record = {
+          expense_date: dateVal,
+          category: isCapital ? 'equipment' : document.getElementById('expCategory').value,
+          description: document.getElementById('expDesc').value.trim(),
+          amount: amtVal,
+          business_pct: pctVal,
+          is_capital: isCapital
+        };
+        if (sb && currentUser) {
+          const { data, error } = await sb.from('expense_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
+          if (error) return showError(`Save failed: ${error.message}`);
+          expenses.unshift(data);
+        } else {
+          const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
+          expenses.unshift({ ...record, id });
+          localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(expenses));
+        }
+        document.getElementById('expDesc').value = '';
+        document.getElementById('expAmount').value = '';
+        document.getElementById('expPct').value = '100';
+        document.getElementById('expCapital').checked = false;
+        syncCapitalCategory();
+        render();
+      }
+
+      async function deleteExpense(id) {
+        hideError();
+        if (sb && currentUser) {
+          const { error } = await sb.from('expense_entries').delete().eq('id', id);
+          if (error) return showError(`Delete failed: ${error.message}`);
+        }
+        expenses = expenses.filter((x) => String(x.id) !== String(id));
+        if (!currentUser) localStorage.setItem(EXP_LOCAL_KEY, JSON.stringify(expenses));
+        render();
+      }
+
+      // Ticking "Equipment" switches the category to Equipment (CCA) and locks it.
+      function syncCapitalCategory() {
+        const sel = document.getElementById('expCategory');
+        if (document.getElementById('expCapital').checked) {
+          sel.value = 'equipment';
+          sel.disabled = true;
+        } else {
+          sel.disabled = false;
+          if (sel.value === 'equipment') sel.value = 'supplies';
+        }
+      }
+
       // Sets the province menu from a saved value. Quebec is hidden for now, so a
       // saved QC (or any unknown code) falls back to Alberta with a notice.
       function applySavedProvince(code) {
@@ -537,11 +787,20 @@
 
           const { data: prof } = await sb.from('tax_profiles').select('province').eq('user_id', currentUser.id).maybeSingle();
           if (prof && prof.province) applySavedProvince(prof.province);
+
+          const { data: exp, error: expError } = await sb.from('expense_entries').select('*').order('expense_date', { ascending: false });
+          if (expError) showError(`Expenses failed to load: ${expError.message}`);
+          expenses = exp || [];
         } else {
           try {
             entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
           } catch {
             entries = [];
+          }
+          try {
+            expenses = JSON.parse(localStorage.getItem(EXP_LOCAL_KEY) || '[]');
+          } catch {
+            expenses = [];
           }
           const savedProv = localStorage.getItem(PROV_KEY);
           applySavedProvince(savedProv);
@@ -592,8 +851,10 @@
         render();
       }
 
+      function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+
       function exportCSV() {
-        if (!entries.length) return showError('No entries to export yet.');
+        if (!entries.length && !expenses.length) return showError('No entries to export yet.');
         const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
         const rows = [...entries]
           .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
@@ -605,7 +866,29 @@
             e.is_taxable_supply ? 'Yes' : 'No'
           ].join(','));
 
-        const blob = new Blob([[header.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const taxYear = parseInt(document.getElementById('taxYearSelect').value, 10);
+        const expRows = [...expenses]
+          .sort((a, b) => a.expense_date.localeCompare(b.expense_date))
+          .map((x) => {
+            const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
+            return [x.expense_date, csvCell(cat.label), cat.line, csvCell(x.description), Number(x.amount).toFixed(2),
+              Number(x.business_pct).toFixed(0), deductibleOf(x, taxYear).toFixed(2)].join(',');
+          });
+        const byLine = {};
+        expenses.forEach((x) => {
+          const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
+          byLine[cat.line] = byLine[cat.line] || { label: cat.label, total: 0 };
+          byLine[cat.line].total += deductibleOf(x, taxYear);
+        });
+        const summaryRows = Object.keys(byLine).sort()
+          .filter((line) => byLine[line].total > 0)
+          .map((line) => [line, csvCell(byLine[line].label), byLine[line].total.toFixed(2)].join(','));
+        const lines = [
+          'INCOME', header.join(','), ...rows, '',
+          'EXPENSES', ['Date', 'Category', 'T2125 Line', 'Description', 'Amount Paid (CAD)', 'Business Use %', `Deductible in ${taxYear} (CAD)`].join(','), ...expRows, '',
+          `T2125 EXPENSE SUMMARY ${taxYear} (estimate; equipment uses a 20% CCA estimate)`, ['T2125 Line', 'Category', 'Deductible (CAD)'].join(','), ...summaryRows
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -640,10 +923,23 @@
 
       function init() {
         updateThemeButton();
+        // A bare "#" (no sign-in token in it) can be removed right away.
+        if (window.location.href.endsWith('#') && !window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
         // Use the LOCAL date (toISOString() is UTC and can show tomorrow's date in the evening)
         const today = new Date();
         const localISO = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         document.getElementById('entryDate').value = localISO;
+        document.getElementById('expDate').value = localISO;
+        const catSel = document.getElementById('expCategory');
+        EXPENSE_CATEGORIES.forEach((c) => {
+          const o = document.createElement('option');
+          o.value = c.key;
+          o.textContent = `${c.label} (${c.line})`;
+          catSel.appendChild(o);
+        });
+        catSel.value = 'supplies';
 
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
           const isDark = document.documentElement.classList.toggle('dark');
@@ -652,6 +948,16 @@
         });
 
         document.getElementById('incomeForm').addEventListener('submit', addEntry);
+        document.getElementById('expenseForm').addEventListener('submit', addExpense);
+        document.getElementById('expCapital').addEventListener('change', syncCapitalCategory);
+        document.getElementById('expBody').addEventListener('click', (e) => {
+          const btn = e.target.closest('.exp-delete-btn');
+          if (btn) deleteExpense(btn.getAttribute('data-delete-id'));
+        });
+        // Voluntary tips usually aren't taxable sales, so untick the $30k box for them.
+        document.getElementById('entrySource').addEventListener('change', (e) => {
+          document.getElementById('entryTaxable').checked = e.target.value !== 'Tips (voluntary)';
+        });
         document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
         document.getElementById('closeErrorBtn').addEventListener('click', hideError);
 
@@ -712,6 +1018,10 @@
           sb.auth.onAuthStateChange((_event, session) => {
             currentUser = session?.user || null;
             updateAuthUI();
+            // Supabase has read the sign-in token from the URL by now; drop the leftover "#..."
+            if (window.location.hash || window.location.href.endsWith('#')) {
+              history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
             setTimeout(() => { loadData(); }, 0);
           });
         } else {

@@ -57,7 +57,13 @@
       <button type="button" id="closeErrorBtn" class="ml-4 font-bold text-red-500 hover:text-red-700 dark:text-red-300">✕</button>
     </div>
 
-    <!-- Province Selector & CSV Export -->
+    <!-- Success / Info Banner -->
+    <div id="noticeBanner" class="mb-5 hidden items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/60 dark:text-emerald-200">
+      <span id="noticeText"></span>
+      <button type="button" id="closeNoticeBtn" class="ml-4 font-bold text-emerald-600 hover:text-emerald-800 dark:text-emerald-300">✕</button>
+    </div>
+
+    <!-- Province Selector & Export -->
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2.5">
         <label for="provinceSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Province:</label>
@@ -78,9 +84,21 @@
         <label for="taxYearSelect" class="ml-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tax year:</label>
         <select id="taxYearSelect" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 shadow-sm focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"></select>
       </div>
-      <button type="button" id="exportCsvBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
-        ↓ Export CSV (T2125)
-      </button>
+      <div class="relative" id="exportWrap">
+        <button type="button" id="exportBtn" aria-haspopup="menu" aria-expanded="false" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+          ↓ Export <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700 dark:bg-amber-950 dark:text-amber-300">PRO</span> ▾
+        </button>
+        <div id="exportMenu" role="menu" class="absolute left-0 z-40 mt-2 hidden w-72 max-w-[calc(100vw-2rem)] sm:left-auto sm:right-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+          <p id="exportMenuYear" class="border-b border-slate-100 px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:text-slate-400">Export tax year</p>
+          <button type="button" role="menuitem" data-export="pdf" class="export-item flex w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><span class="font-medium">📄 PDF report</span><span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Printable summary for you or your accountant</span></button>
+          <button type="button" role="menuitem" data-export="xlsx" class="export-item flex w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><span class="font-medium">📊 Spreadsheet (.xlsx)</span><span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Opens in Google Sheets, Numbers or Excel</span></button>
+          <button type="button" role="menuitem" data-export="drive" class="export-item flex w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><span class="font-medium">☁️ Save to Google Drive</span><span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Creates a Google Sheet in your Drive</span></button>
+          <button type="button" role="menuitem" data-export="csv" class="export-item flex w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"><span class="font-medium">🧾 CSV (raw data)</span><span class="text-[11px] font-normal text-slate-500 dark:text-slate-400">Plain data for any app</span></button>
+          <div id="exportProNote" class="hidden border-t border-slate-100 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-slate-800 dark:bg-amber-950/60 dark:text-amber-200">
+            Exports are part of <strong>Pro</strong> ($19 CAD one-time) — <a href="./pricing" class="font-semibold underline">coming soon</a>. Your data stays in the tracker until then.
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- KPI Cards -->
@@ -907,7 +925,11 @@
           const { data: exp, error: expError } = await sb.from('expense_entries').select('*').order('expense_date', { ascending: false });
           if (expError) showError(`Expenses failed to load: ${expError.message}`);
           expenses = exp || [];
+
+          const { data: ent } = await sb.from('entitlements').select('is_pro').eq('user_id', currentUser.id).maybeSingle();
+          isPro = !!(ent && ent.is_pro);
         } else {
+          isPro = false;
           try {
             entries = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
           } catch {
@@ -972,50 +994,307 @@
 
       function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
 
-      function exportCSV() {
-        if (!entries.length && !expenses.length) return showError('No entries to export yet.');
-        const header = ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'];
-        const rows = [...entries]
-          .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
-          .map((e) => [
-            e.entry_date,
-            `"${(e.source || '').replace(/"/g, '""')}"`,
-            `"${(e.client_or_note || '').replace(/"/g, '""')}"`,
-            Number(e.gross_amount).toFixed(2),
-            e.is_taxable_supply ? 'Yes' : 'No'
-          ].join(','));
+      // ---------------------------------------------------------------
+      // Exports (Pro). Every format is built from the same report object,
+      // so the PDF, spreadsheet, Google Sheet and CSV always agree.
+      // Libraries are hosted on this site (public/vendor) and loaded only on click.
+      // ---------------------------------------------------------------
+      // Google OAuth client ID (public by design). Leave empty until Google Cloud is set up.
+      const GOOGLE_CLIENT_ID = '';
+      const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+      const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      const LIB = {
+        jspdf: './vendor/jspdf.umd.min.js',
+        autotable: './vendor/jspdf.plugin.autotable.min.js',
+        xlsx: './vendor/xlsx.mini.min.js',
+        gis: 'https://accounts.google.com/gsi/client'
+      };
+      let isPro = false;
+      const scriptLoads = {};
+      function loadScript(src) {
+        if (!scriptLoads[src]) {
+          scriptLoads[src] = new Promise((resolve, reject) => {
+            const tag = document.createElement('script');
+            tag.src = src;
+            tag.async = true;
+            tag.onload = resolve;
+            tag.onerror = () => { delete scriptLoads[src]; reject(new Error('A download failed. Check your connection and try again.')); };
+            document.head.appendChild(tag);
+          });
+        }
+        return scriptLoads[src];
+      }
 
+      function showNotice(text, linkHref, linkText) {
+        const box = document.getElementById('noticeText');
+        box.replaceChildren(document.createTextNode(text));
+        if (linkHref) {
+          const a = el('a', 'ml-1 font-semibold underline', linkText || 'Open');
+          a.href = linkHref; a.target = '_blank'; a.rel = 'noopener';
+          box.appendChild(a);
+        }
+        const banner = document.getElementById('noticeBanner');
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      }
+      function hideNotice() {
+        const banner = document.getElementById('noticeBanner');
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+
+      const round2 = (n) => Math.round((n || 0) * 100) / 100;
+
+      function buildReport() {
         const taxYear = parseInt(document.getElementById('taxYearSelect').value, 10);
-        const expRows = [...expenses]
+        const province = document.getElementById('provinceSelect').value;
+        const income = entries
+          .filter((e) => parseInt((e.entry_date || '').slice(0, 4), 10) === taxYear)
+          .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
+          .map((e) => ({ date: e.entry_date, source: e.source || '', note: e.client_or_note || '', amount: round2(parseFloat(e.gross_amount)), taxable: !!e.is_taxable_supply }));
+        const exp = expenses
+          .filter((x) => expenseYear(x) === taxYear || deductibleOf(x, taxYear) > 0)
           .sort((a, b) => a.expense_date.localeCompare(b.expense_date))
           .map((x) => {
             const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
-            return [x.expense_date, csvCell(cat.label), cat.line, csvCell(x.description), Number(x.amount).toFixed(2),
-              effectivePct(x).toFixed(0), deductibleOf(x, taxYear).toFixed(2)].join(',');
+            return { date: x.expense_date, category: cat.label, line: cat.line, description: x.description || '',
+              paid: round2(parseFloat(x.amount)), pct: effectivePct(x), deductible: round2(deductibleOf(x, taxYear)),
+              carried: expenseYear(x) !== taxYear };
           });
         const byLine = {};
-        expenses.forEach((x) => {
-          const cat = CATEGORY_BY_KEY[x.category] || CATEGORY_BY_KEY.other;
-          byLine[cat.line] = byLine[cat.line] || { label: cat.label, total: 0 };
-          byLine[cat.line].total += deductibleOf(x, taxYear);
+        exp.forEach((x) => {
+          byLine[x.line] = byLine[x.line] || { line: x.line, category: x.category, total: 0 };
+          byLine[x.line].total += x.deductible;
         });
-        const summaryRows = Object.keys(byLine).sort()
-          .filter((line) => byLine[line].total > 0)
-          .map((line) => [line, csvCell(byLine[line].label), byLine[line].total.toFixed(2)].join(','));
-        const lines = [
-          'INCOME', header.join(','), ...rows, '',
-          'EXPENSES', ['Date', 'Category', 'T2125 Line', 'Description', 'Amount Paid (CAD)', 'Business Use %', `Deductible in ${taxYear} (CAD)`].join(','), ...expRows, '',
-          `T2125 EXPENSE SUMMARY ${taxYear} (estimate; equipment uses a 20% CCA estimate)`, ['T2125 Line', 'Category', 'Deductible (CAD)'].join(','), ...summaryRows
+        const t2125 = Object.values(byLine).filter((r) => r.total > 0).sort((a, b) => a.line.localeCompare(b.line))
+          .map((r) => ({ ...r, total: round2(r.total) }));
+        const gross = round2(income.reduce((sum, e) => sum + e.amount, 0));
+        const taxableSupplies = round2(income.filter((e) => e.taxable).reduce((sum, e) => sum + e.amount, 0));
+        const ded = calcDeductions(taxYear);
+        const net = round2(Math.max(0, gross - ded.total));
+        const taxes = calcTaxes(net, province, taxYear);
+        return {
+          taxYear, province, provinceName: PROVINCE_NAMES[province] || province,
+          generated: new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }),
+          account: currentUser ? currentUser.email : '',
+          income, expenses: exp, t2125, gross, taxableSupplies,
+          deductions: round2(ded.total), cca: round2(ded.cca), net, taxes
+        };
+      }
+
+      function fileBase(r) { return `Jun Creative Works Tax Tracker ${r.taxYear} (${r.province})`; }
+
+      function summaryRows(r) {
+        const rows = [
+          ['Tax year', String(r.taxYear)],
+          ['Province / territory', r.provinceName],
+          ['Gross income', r.gross],
+          ['Business expenses deducted', r.deductions],
+          ['  of which equipment (CCA estimate)', r.cca],
+          ['Net business income (taxed on)', r.net]
         ];
-        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        if (r.taxes) {
+          rows.push(['Estimated federal tax', round2(r.taxes.fed)], ['Estimated provincial tax', round2(r.taxes.prov)],
+            ['Estimated CPP (self-employed)', round2(r.taxes.cpp)], ['Estimated total tax + CPP', round2(r.taxes.total)]);
+        } else {
+          rows.push(['Estimated tax + CPP', 'Rates for this year are not published yet']);
+        }
+        rows.push(['GST taxable supplies this year', r.taxableSupplies]);
+        return rows;
+      }
+
+      // ----- CSV -----
+      function exportCSV(r) {
+        const cell = (v) => (typeof v === 'number' ? v.toFixed(2) : csvCell(String(v)));
+        const lines = [
+          `JUN CREATIVE WORKS TAX TRACKER - ${r.taxYear} (${r.province}) - generated ${r.generated}`, '',
+          'SUMMARY', ...summaryRows(r).map((row) => row.map(cell).join(',')), '',
+          'INCOME', ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'].join(','),
+          ...r.income.map((e) => [e.date, cell(e.source), cell(e.note), e.amount.toFixed(2), e.taxable ? 'Yes' : 'No'].join(',')), '',
+          'EXPENSES', ['Date', 'Category', 'T2125 Line', 'Description', 'Amount Paid (CAD)', 'Business Use %', `Deductible in ${r.taxYear} (CAD)`].join(','),
+          ...r.expenses.map((x) => [x.date, cell(x.category), x.line, cell(x.description), x.paid.toFixed(2), x.pct.toFixed(0), x.deductible.toFixed(2)].join(',')), '',
+          `T2125 EXPENSE SUMMARY ${r.taxYear} (estimate; equipment uses a 20% CCA estimate)`, ['T2125 Line', 'Category', 'Deductible (CAD)'].join(','),
+          ...r.t2125.map((t) => [t.line, cell(t.category), t.total.toFixed(2)].join(','))
+        ];
+        // The BOM makes Excel read accents and symbols correctly; Sheets and Numbers ignore it.
+        downloadBlob(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `${fileBase(r)}.csv`);
+      }
+
+      function downloadBlob(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `jun-creative-works-t2125-ledger-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = filename;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // ----- Spreadsheet (.xlsx), also used for Google Drive -----
+      function buildWorkbook(r) {
+        const X = window.XLSX;
+        const money = '"$"#,##0.00';
+        const sheet = (rows, widths, moneyCols, firstDataRow) => {
+          const ws = X.utils.aoa_to_sheet(rows);
+          ws['!cols'] = widths.map((w) => ({ wch: w }));
+          for (let R = firstDataRow; R < rows.length; R++) {
+            moneyCols.forEach((C) => {
+              const cellRef = X.utils.encode_cell({ r: R, c: C });
+              if (ws[cellRef] && ws[cellRef].t === 'n') ws[cellRef].z = money;
+            });
+          }
+          return ws;
+        };
+        const wb = X.utils.book_new();
+        const sumRows = [[`Jun Creative Works Tax Tracker - ${r.taxYear}`, ''], [`Generated ${r.generated}`, ''], ['', ''], ...summaryRows(r),
+          ['', ''], ['Estimates only, not tax advice. Check figures with CRA or an accountant before filing.', '']];
+        X.utils.book_append_sheet(wb, sheet(sumRows, [42, 22], [1], 3), 'Summary');
+        X.utils.book_append_sheet(wb, sheet([['Date', 'Source', 'Client / Note', 'Gross (CAD)', 'GST taxable supply'],
+          ...r.income.map((e) => [e.date, e.source, e.note, e.amount, e.taxable ? 'Yes' : 'No']),
+          [], ['Total', '', '', r.gross, '']], [12, 22, 40, 14, 18], [3], 1), 'Income');
+        X.utils.book_append_sheet(wb, sheet([['Date', 'Category', 'T2125 line', 'Description', 'Paid (CAD)', 'Business %', `Deductible ${r.taxYear} (CAD)`],
+          ...r.expenses.map((x) => [x.date, x.category, x.line, x.description + (x.carried ? ' (bought earlier, CCA)' : ''), x.paid, x.pct, x.deductible]),
+          [], ['Total', '', '', '', '', '', r.deductions]], [12, 36, 10, 40, 12, 11, 18], [4, 6], 1), 'Expenses');
+        X.utils.book_append_sheet(wb, sheet([['T2125 line', 'Category', 'Deductible (CAD)'],
+          ...r.t2125.map((t) => [t.line, t.category, t.total]), [], ['Total', '', r.deductions]], [11, 40, 18], [2], 1), 'T2125 summary');
+        return wb;
+      }
+
+      async function exportXLSX(r) {
+        await loadScript(LIB.xlsx);
+        window.XLSX.writeFile(buildWorkbook(r), `${fileBase(r)}.xlsx`);
+      }
+
+      // ----- PDF report -----
+      // The PDF's built-in fonts cover Western European characters only; anything else becomes "?".
+      function pdfText(v) {
+        return String(v ?? '').replace(/[–—]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"')
+          .replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+      }
+      async function exportPDF(r) {
+        await loadScript(LIB.jspdf);
+        await loadScript(LIB.autotable);
+        const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'letter' });
+        const autoTable = window.autoTable || (window.jspdf_autotable && window.jspdf_autotable.autoTable);
+        const money = (n) => (typeof n === 'number' ? fmt(n) : n);
+        const left = 40;
+        const head = { fillColor: [15, 23, 42], textColor: 255, fontStyle: 'bold' };
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+        doc.text(pdfText(`Tax & GST summary - ${r.taxYear}`), left, 50);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(100);
+        doc.text(pdfText(`${r.provinceName} · generated ${r.generated}${r.account ? ' · ' + r.account : ''}`), left, 66);
+        doc.setTextColor(0);
+        const section = (title, y) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(title, left, y); };
+        section('Summary', 92);
+        autoTable(doc, { startY: 98, head: [['Item', 'Amount']], body: summaryRows(r).map(([k, v]) => [pdfText(k), pdfText(money(v))]),
+          headStyles: head, styles: { fontSize: 9 }, columnStyles: { 1: { halign: 'right', cellWidth: 180 } }, margin: { left } });
+        let y = doc.lastAutoTable.finalY + 24;
+        section(`T2125 expense summary (${r.taxYear})`, y);
+        autoTable(doc, { startY: y + 6, head: [['Line', 'Category', 'Deductible']],
+          body: r.t2125.length ? [...r.t2125.map((t) => [t.line, pdfText(t.category), fmt(t.total)]), ['', 'Total', fmt(r.deductions)]] : [['', 'No expenses this year', '']],
+          headStyles: head, styles: { fontSize: 9 }, columnStyles: { 0: { cellWidth: 50 }, 2: { halign: 'right', cellWidth: 110 } }, margin: { left } });
+        y = doc.lastAutoTable.finalY + 24;
+        section('Income', y);
+        autoTable(doc, { startY: y + 6, head: [['Date', 'Source', 'Client / note', 'GST', 'Gross']],
+          body: r.income.length ? [...r.income.map((e) => [e.date, pdfText(e.source), pdfText(e.note), e.taxable ? 'Yes' : 'No', fmt(e.amount)]), ['', '', 'Total', '', fmt(r.gross)]] : [['', '', 'No income this year', '', '']],
+          headStyles: head, styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 62 }, 3: { cellWidth: 34 }, 4: { halign: 'right', cellWidth: 72 } }, margin: { left } });
+        y = doc.lastAutoTable.finalY + 24;
+        section('Expenses', y);
+        autoTable(doc, { startY: y + 6, head: [['Date', 'Category (line)', 'Description', 'Paid', 'Bus. %', 'Deductible']],
+          body: r.expenses.length ? [...r.expenses.map((x) => [x.date, pdfText(`${x.category} (${x.line})`), pdfText(x.description + (x.carried ? ' (bought earlier, CCA)' : '')), fmt(x.paid), `${x.pct.toFixed(0)}%`, fmt(x.deductible)]), ['', '', 'Total', '', '', fmt(r.deductions)]] : [['', '', 'No expenses this year', '', '', '']],
+          headStyles: head, styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 62 }, 3: { halign: 'right', cellWidth: 62 }, 4: { halign: 'right', cellWidth: 40 }, 5: { halign: 'right', cellWidth: 70 } }, margin: { left } });
+        const pages = doc.getNumberOfPages();
+        for (let i = 1; i <= pages; i++) {
+          doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120);
+          doc.text('Estimates only, not tax advice. Check with CRA or an accountant before filing. juncreativeworks.com/tracker', left, 770);
+          doc.text(`Page ${i} of ${pages}`, 572, 770, { align: 'right' });
+        }
+        doc.save(`${fileBase(r)}.pdf`);
+      }
+
+      // ----- Google Drive (creates a Google Sheet; drive.file scope = only files this app creates) -----
+      let tokenClient = null;
+      let googleToken = null; // { value, expires } kept in memory only, never stored
+      let pendingDrive = null;
+      function prepareGoogle() {
+        if (!GOOGLE_CLIENT_ID || tokenClient) return Promise.resolve();
+        return loadScript(LIB.gis).then(() => {
+          tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: DRIVE_SCOPE,
+            callback: (resp) => {
+              const job = pendingDrive; pendingDrive = null;
+              if (!job) return;
+              if (resp.error) return job.reject(new Error(resp.error === 'access_denied' ? 'Google Drive access was not granted.' : `Google sign-in failed (${resp.error}).`));
+              googleToken = { value: resp.access_token, expires: Date.now() + (Number(resp.expires_in) || 3000) * 1000 - 60000 };
+              job.resolve(googleToken.value);
+            },
+            error_callback: (err) => {
+              const job = pendingDrive; pendingDrive = null;
+              if (job) job.reject(new Error(err && err.type === 'popup_closed' ? 'The Google window was closed before finishing.' : 'Google sign-in could not open. Allow pop-ups for this site and try again.'));
+            }
+          });
+        });
+      }
+      function getGoogleToken() {
+        if (googleToken && Date.now() < googleToken.expires) return Promise.resolve(googleToken.value);
+        return new Promise((resolve, reject) => {
+          pendingDrive = { resolve, reject };
+          // Called straight from the click, so the browser lets the Google window open.
+          tokenClient.requestAccessToken({ prompt: googleToken ? '' : 'consent', login_hint: currentUser ? currentUser.email : undefined });
+        });
+      }
+      async function exportDrive(r) {
+        if (!GOOGLE_CLIENT_ID) throw new Error('Save to Google Drive is still being set up. Use the Spreadsheet option for now; it opens in Google Sheets too.');
+        if (!tokenClient) await prepareGoogle();
+        const tokenPromise = getGoogleToken();
+        await loadScript(LIB.xlsx);
+        const token = await tokenPromise;
+        showNotice('Saving to Google Drive...');
+        const data = window.XLSX.write(buildWorkbook(r), { type: 'array', bookType: 'xlsx' });
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify({ name: fileBase(r), mimeType: 'application/vnd.google-apps.spreadsheet' })], { type: 'application/json' }));
+        form.append('file', new Blob([data], { type: XLSX_MIME }));
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+          method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form
+        });
+        if (res.status === 401) { googleToken = null; throw new Error('Google sign-in expired. Please try again.'); }
+        if (!res.ok) throw new Error(`Google Drive refused the file (error ${res.status}). Please try again.`);
+        const file = await res.json();
+        showNotice(`Saved "${fileBase(r)}" to your Google Drive as a Google Sheet.`, file.webViewLink || `https://docs.google.com/spreadsheets/d/${file.id}/edit`, 'Open it');
+      }
+
+      // ----- Menu -----
+      function setExportMenu(open) {
+        const menu = document.getElementById('exportMenu');
+        menu.classList.toggle('hidden', !open);
+        document.getElementById('exportBtn').setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        const year = document.getElementById('taxYearSelect').value;
+        document.getElementById('exportMenuYear').textContent = isPro ? `Export ${year} tax year` : `Export ${year} tax year · Pro`;
+        document.getElementById('exportProNote').classList.toggle('hidden', isPro);
+        menu.querySelectorAll('.export-item').forEach((b) => b.classList.toggle('opacity-50', !isPro));
+        if (isPro && GOOGLE_CLIENT_ID) prepareGoogle().catch(() => {}); // warm up so the Google window can open on click
+      }
+      async function runExport(kind) {
+        hideError();
+        if (!isPro) {
+          document.getElementById('exportProNote').classList.remove('hidden');
+          return;
+        }
+        setExportMenu(false);
+        const r = buildReport();
+        if (!r.income.length && !r.expenses.length) return showError(`No income or expenses in ${r.taxYear} to export yet.`);
+        try {
+          if (kind === 'csv') exportCSV(r);
+          else if (kind === 'xlsx') await exportXLSX(r);
+          else if (kind === 'pdf') await exportPDF(r);
+          else if (kind === 'drive') await exportDrive(r);
+        } catch (err) {
+          hideNotice();
+          showError(err.message || 'Export failed. Please try again.');
+        }
       }
 
       function updateAuthUI() {
@@ -1091,7 +1370,18 @@
         document.getElementById('entrySource').addEventListener('change', (e) => {
           document.getElementById('entryTaxable').checked = e.target.value !== 'Tips (voluntary)';
         });
-        document.getElementById('exportCsvBtn').addEventListener('click', exportCSV);
+        document.getElementById('exportBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          setExportMenu(document.getElementById('exportMenu').classList.contains('hidden'));
+        });
+        document.getElementById('exportMenu').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const item = e.target.closest('[data-export]');
+          if (item) runExport(item.getAttribute('data-export'));
+        });
+        document.addEventListener('click', () => setExportMenu(false));
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setExportMenu(false); });
+        document.getElementById('closeNoticeBtn').addEventListener('click', hideNotice);
         document.getElementById('closeErrorBtn').addEventListener('click', hideError);
 
         document.getElementById('taxYearSelect').addEventListener('change', render);

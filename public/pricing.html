@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pricing | Jun Creative Works</title>
-  <meta name="description" content="Free and Pro plans for the Jun Creative Works tracker. Pro is a one-time $19 CAD purchase." />
+  <meta name="description" content="Free and Pro plans for the Jun Creative Works tracker. Pro is a one-time purchase: $9.99 CAD for the first 20 founding members, then $19 CAD." />
   <script>
     if (localStorage.getItem('jcw_theme') === 'light') {
       document.documentElement.classList.remove('dark');
@@ -74,10 +74,14 @@
       </div>
 
       <div class="relative flex flex-col rounded-2xl border-2 border-emerald-500 bg-white p-7 shadow-sm dark:bg-slate-900">
-        <span class="absolute -top-3 right-6 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white dark:text-slate-950">Coming soon</span>
+        <span id="proBadge" class="absolute -top-3 right-6 rounded-full bg-emerald-500 px-3 py-1 text-xs font-semibold text-white dark:text-slate-950">Founding offer · Coming soon</span>
         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">Pro</h2>
-        <p class="mt-4"><span class="text-4xl font-bold text-slate-900 dark:text-white">$19</span> <span class="text-sm text-slate-500 dark:text-slate-400">CAD</span></p>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">One-time payment, yours to keep</p>
+        <p class="mt-4 flex items-baseline gap-2"><span id="proPrice" class="text-4xl font-bold text-slate-900 dark:text-white">$9.99</span> <span class="text-sm text-slate-500 dark:text-slate-400">CAD</span> <span id="proWasPrice" class="text-lg font-semibold text-slate-400 line-through dark:text-slate-500">$19</span></p>
+        <p id="proPriceNote" class="mt-1 text-sm text-slate-500 dark:text-slate-400">Founding member price for the first 20 members, then $19 CAD. One-time payment, yours to keep.</p>
+        <div class="mt-4 rounded-xl bg-emerald-50 px-4 py-3 dark:bg-emerald-950/50">
+          <p id="foundingText" class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Limited to the first 20 members</p>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-emerald-100 dark:bg-emerald-900"><div id="foundingBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 100%"></div></div>
+        </div>
         <ul class="mt-6 flex-1 space-y-3 text-sm text-slate-600 dark:text-slate-300"><li class="flex gap-2.5"><span class="text-emerald-500">✓</span><span><strong class="text-slate-900 dark:text-white">Everything in Free</strong></span></li><li class="flex gap-2.5"><span class="text-emerald-500">✓</span><span>Export your tax year as a PDF report, a spreadsheet for Google Sheets, Numbers or Excel, a CSV, or straight to Google Drive, each with a per-line T2125 expense summary</span></li><li class="flex gap-2.5"><span class="text-emerald-500">✓</span><span>Unlimited income entries</span></li><li class="flex gap-2.5"><span class="text-emerald-500">✓</span><span>Support an independent Canadian developer</span></li></ul>
         <span class="mt-8 block cursor-not-allowed rounded-xl bg-slate-200 px-6 py-3 text-center text-sm font-semibold text-slate-500 dark:bg-slate-800 dark:text-slate-400">Available soon</span>
       </div>
@@ -85,6 +89,7 @@
 
     <div class="mx-auto mt-10 max-w-2xl space-y-2 text-center text-xs leading-relaxed text-slate-500 dark:text-slate-400">
       <p>All prices are in Canadian dollars. Pro is a single payment with no recurring charges. Applicable sales taxes, if any, are shown at checkout.</p>
+      <p>The founding member price applies to the first 20 Pro purchases. The price you pay is locked in when you buy.</p>
       <p>Not happy with Pro? Get a full refund within 14 days. See the <a href="/refunds" class="underline hover:text-slate-900 dark:hover:text-white">Refund Policy</a>.</p>
       <p>All figures are estimates and not professional tax advice. See the <a href="/terms" class="underline hover:text-slate-900 dark:hover:text-white">Terms of Service</a>.</p>
     </div>
@@ -114,6 +119,36 @@
       localStorage.setItem('jcw_theme', isDark ? 'dark' : 'light');
       syncLabel();
     });
+  </script>
+  <script>
+    // Founding spots left: read-only count from the database (no sign-in needed).
+    (async () => {
+      const CAP = 20;
+      const text = document.getElementById('foundingText');
+      const bar = document.getElementById('foundingBar');
+      try {
+        const res = await fetch('https://wywsxzcgtldkejbqurbc.supabase.co/rest/v1/rpc/founding_spots_left', {
+          method: 'POST',
+          headers: { apikey: 'sb_publishable_fP0QvanErwZQnp0MtLgbIQ_jdne_MHs', 'Content-Type': 'application/json' },
+          body: '{}'
+        });
+        if (!res.ok) return;
+        const left = Number(await res.json());
+        if (!Number.isFinite(left)) return;
+        bar.style.width = `${Math.max(0, Math.min(100, (left / CAP) * 100))}%`;
+        if (left > 0) {
+          text.textContent = `${left} of ${CAP} founding spots left`;
+        } else {
+          text.textContent = 'All 20 founding spots are taken. Thank you, founding members!';
+          document.getElementById('proPrice').textContent = '$19';
+          document.getElementById('proWasPrice').classList.add('hidden');
+          document.getElementById('proPriceNote').textContent = 'One-time payment, yours to keep.';
+          document.getElementById('proBadge').textContent = 'Coming soon';
+        }
+      } catch (err) {
+        // Offline or blocked: keep the static "Limited to the first 20 members" text.
+      }
+    })();
   </script>
 </body>
 </html>

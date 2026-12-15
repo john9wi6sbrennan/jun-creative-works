@@ -201,6 +201,7 @@
           <button type="submit" id="submitBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
             + Add Income
           </button>
+          <p id="freeUsage" class="hidden text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400"></p>
         </form>
       </div>
 
@@ -713,6 +714,7 @@
         document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
 
         renderExpenses(taxYear, ded);
+        updateFreeUsage(taxYear);
         document.getElementById('ledgerCount').textContent = `${entries.length} records`;
         const tbody = document.getElementById('ledgerBody');
         if (!entries.length) {
@@ -958,6 +960,11 @@
           return showError('Please enter a valid date and gross amount.');
         }
 
+        const entryYear = parseInt(dateVal.slice(0, 4), 10);
+        if (!isPro && entriesInYear(entryYear) >= FREE_ENTRY_LIMIT) {
+          return showError(freeLimitMessage(entryYear));
+        }
+
         const record = {
           entry_date: dateVal,
           source: document.getElementById('entrySource').value,
@@ -968,7 +975,7 @@
 
         if (sb && currentUser) {
           const { data, error } = await sb.from('income_entries').insert([{ ...record, user_id: currentUser.id }]).select().single();
-          if (error) return showError(`Save failed: ${error.message}`);
+          if (error) return showError(error.hint === 'free_entry_limit' ? freeLimitMessage(entryYear) : `Save failed: ${error.message}`);
           entries.unshift(data);
         } else {
           const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
@@ -1010,6 +1017,35 @@
         gis: 'https://accounts.google.com/gsi/client'
       };
       let isPro = false;
+      // Free plan: income entries per calendar year (by entry date). Keep in step with
+      // free_limit in the database function public.enforce_free_entry_limit().
+      const FREE_ENTRY_LIMIT = 50;
+      function entriesInYear(year) {
+        return entries.filter((e) => parseInt((e.entry_date || '').slice(0, 4), 10) === year).length;
+      }
+      function freeLimitMessage(year) {
+        return `You've used all ${FREE_ENTRY_LIMIT} free income entries for ${year}. Pro unlocks unlimited entries ($9.99 CAD founding price for the first 20 members, coming soon).`;
+      }
+      function updateFreeUsage(year) {
+        const note = document.getElementById('freeUsage');
+        if (isPro) { note.classList.add('hidden'); return; }
+        const used = entriesInYear(year);
+        note.classList.remove('hidden');
+        note.replaceChildren();
+        if (used >= FREE_ENTRY_LIMIT) {
+          note.className = 'text-center text-[11px] font-semibold leading-snug text-red-600 dark:text-red-400';
+          note.append(`All ${FREE_ENTRY_LIMIT} free entries used for ${year}. `);
+        } else if (used >= FREE_ENTRY_LIMIT - 5) {
+          note.className = 'text-center text-[11px] font-semibold leading-snug text-amber-600 dark:text-amber-400';
+          note.append(`Free plan: ${used} of ${FREE_ENTRY_LIMIT} income entries used in ${year}. `);
+        } else {
+          note.className = 'text-center text-[11px] leading-snug text-slate-500 dark:text-slate-400';
+          note.append(`Free plan: ${used} of ${FREE_ENTRY_LIMIT} income entries used in ${year}. `);
+        }
+        const link = el('a', 'underline hover:text-slate-900 dark:hover:text-white', 'Pro: unlimited');
+        link.href = './pricing';
+        note.append(link);
+      }
       const scriptLoads = {};
       function loadScript(src) {
         if (!scriptLoads[src]) {

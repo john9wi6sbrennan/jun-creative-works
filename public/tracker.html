@@ -101,6 +101,18 @@
       </div>
     </div>
 
+    <!-- Tax Profile (survey) -->
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <p id="profileTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Your tax profile</p>
+          <div id="profileChips" class="mt-2 flex flex-wrap gap-1.5"></div>
+        </div>
+        <button type="button" id="profileEditBtn" class="shrink-0 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Start the survey</button>
+      </div>
+      <ul id="taxNotes" class="mt-3 hidden space-y-1.5 text-xs"></ul>
+    </section>
+
     <!-- KPI Cards -->
     <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
@@ -168,8 +180,9 @@
         <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Income Entry</h2>
         <form id="incomeForm" onsubmit="return false;" class="mt-4 space-y-3.5">
           <div>
-            <label for="entryDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Date</label>
+            <label for="entryDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Date earned</label>
             <input id="entryDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:[color-scheme:dark]" />
+            <p class="mt-1 text-[11px] leading-snug text-slate-400 dark:text-slate-500">The gig or invoice date. CRA counts income in the year you earn it, even if you're paid later.</p>
           </div>
           <div>
             <label for="entrySource" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Source</label>
@@ -188,15 +201,38 @@
             <input id="entryNote" type="text" placeholder="e.g., Wedding set, App Pro sub" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
           </div>
           <div>
-            <label for="entryAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Gross Amount (CAD)</label>
+            <label for="entryAmount" id="entryAmountLabel" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Gross Amount (CAD)</label>
             <input id="entryAmount" type="number" step="0.01" min="0" required placeholder="275.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
+          </div>
+          <div id="entryFxBlock" class="hidden space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="entryCurrency" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Currency</label>
+                <select id="entryCurrency" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"></select>
+              </div>
+              <div>
+                <label for="entryCountry" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Where you did the work</label>
+                <select id="entryCountry" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="entryForeignTax" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Foreign tax withheld <span id="entryTaxCurLabel">(CAD)</span></label>
+                <input id="entryForeignTax" type="number" step="0.01" min="0" placeholder="0.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500" />
+              </div>
+              <div>
+                <label for="entryCadOverride" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Gross in CAD <span class="font-normal text-slate-400">(optional)</span></label>
+                <input id="entryCadOverride" type="number" step="0.01" min="0" placeholder="If you know it" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500" />
+              </div>
+            </div>
+            <p id="entryFxPreview" class="text-[11px] leading-snug text-slate-500 dark:text-slate-400"></p>
           </div>
           <label class="flex items-center gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
             <input id="entryTaxable" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 accent-emerald-500 dark:border-slate-700" />
             Counts toward CRA $30k taxable supply
           </label>
           <p id="entryTaxableHint" class="-mt-1.5 text-[11px] leading-snug text-slate-400 dark:text-slate-500">
-            Untick for voluntary tips: they usually aren't taxable sales. Deposits for future gigs count when you receive them.
+            Untick for voluntary tips: they usually aren't taxable sales. Deposits for future gigs count when you receive them. Gigs outside Canada still count.
           </p>
           <button type="submit" id="submitBtn" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
             + Add Income
@@ -264,13 +300,26 @@
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label for="expAmount" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Full price paid (CAD)</label>
+              <label for="expAmount" id="expAmountLabel" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Full price paid (CAD)</label>
               <input id="expAmount" type="number" step="0.01" min="0" required placeholder="45.00" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500" />
             </div>
             <div>
               <label for="expPct" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Override % <span class="font-normal text-slate-400">(optional)</span></label>
               <input id="expPct" type="number" step="1" min="1" max="100" placeholder="Auto" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100" />
             </div>
+          </div>
+          <div id="expFxBlock" class="hidden space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="expCurrency" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Currency</label>
+                <select id="expCurrency" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500"></select>
+              </div>
+              <div>
+                <label for="expCadOverride" class="block text-xs font-medium text-slate-600 dark:text-slate-400">CAD charged <span class="font-normal text-slate-400">(optional)</span></label>
+                <input id="expCadOverride" type="number" step="0.01" min="0" placeholder="From your statement" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500" />
+              </div>
+            </div>
+            <p id="expFxPreview" class="text-[11px] leading-snug text-slate-500 dark:text-slate-400"></p>
           </div>
           <p id="expRuleHint" class="rounded-lg bg-slate-50 px-3 py-2 text-[11px] leading-snug text-slate-500 dark:bg-slate-950 dark:text-slate-400"></p>
           <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
@@ -319,6 +368,25 @@
       <a href="mailto:support@juncreativeworks.com?subject=Tracker%20feedback" class="hover:text-slate-700 dark:hover:text-slate-300">Feedback</a>
     </nav>
   </main>
+
+  <!-- Tax profile survey -->
+  <div id="surveyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="surveyQuestion">
+    <div class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+      <div class="flex items-center justify-between">
+        <p id="surveyStepLabel" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Question 1 of 8</p>
+        <button type="button" id="surveyCloseBtn" aria-label="Close" class="text-lg leading-none text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">✕</button>
+      </div>
+      <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div id="surveyProgress" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 12%"></div></div>
+      <h3 id="surveyQuestion" class="mt-5 text-lg font-bold leading-snug text-slate-900 dark:text-white"></h3>
+      <p id="surveyWhy" class="mt-1.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400"></p>
+      <div id="surveyBody" class="mt-4 space-y-3"></div>
+      <p id="surveyError" class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold leading-snug text-red-700 dark:bg-red-950/60 dark:text-red-300"></p>
+      <div class="mt-6 flex items-center justify-between">
+        <button type="button" id="surveyBackBtn" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">← Back</button>
+        <button type="button" id="surveyNextBtn" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Next</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Magic Link Auth Modal -->
   <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
@@ -441,11 +509,12 @@
       // quietly using another year's numbers.
       // ---------------------------------------------------------------
       // 2026 provincial/territorial brackets and basic personal amounts.
-      // Sources: CRA "Current year tax rates and income brackets (2026)", provincial TD1 amounts.
+      // Sources: CRA "Current year tax rates and income brackets (2026)", provincial TD1 amounts,
+      // cross-checked against CRA T4127 (124th ed.) Table 8.22/8.23 for 2026 on 2026-12-15.
       // Manitoba froze its brackets and BPA at 2024 levels (not indexed for 2025+).
       const PROV_2026 = {
         AB: { bpa: 22769, brackets: [[61200, 0.08], [154259, 0.10], [185111, 0.12], [246813, 0.13], [370220, 0.14], [Infinity, 0.15]] },
-        BC: { bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]] },
+        BC: { bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]], bc: { reduction: 575, threshold: 25570, rate: 0.0356 } },
         ON: { bpa: 12989, brackets: [[53891, 0.0505], [107785, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], ontario: { surtax: [[5818, 0.20], [7446, 0.36]], reductionBasic: 300 } },
         // Quebec is hidden from the province menu for now (no QPP or federal abatement yet).
         QC: { bpa: 18952, brackets: [[54345, 0.14], [108680, 0.19], [132245, 0.24], [Infinity, 0.2575]] },
@@ -453,7 +522,7 @@
         SK: { bpa: 20381, brackets: [[54532, 0.105], [155805, 0.125], [Infinity, 0.145]] },
         NS: { bpa: 11932, brackets: [[30995, 0.0879], [61991, 0.1495], [97417, 0.1667], [157124, 0.175], [Infinity, 0.21]] },
         NB: { bpa: 13664, brackets: [[52333, 0.094], [104666, 0.14], [193861, 0.16], [Infinity, 0.195]] },
-        NL: { bpa: 11188, brackets: [[44678, 0.087], [89354, 0.145], [159528, 0.158], [223340, 0.178], [285319, 0.198], [570638, 0.208], [1141275, 0.213], [Infinity, 0.218]] },
+        NL: { bpa: 13094, brackets: [[44678, 0.087], [89354, 0.145], [159528, 0.158], [223340, 0.178], [285319, 0.198], [570638, 0.208], [1141275, 0.213], [Infinity, 0.218]] },
         PE: { bpa: 15000, brackets: [[33928, 0.095], [65820, 0.1347], [106890, 0.166], [142520, 0.1762], [200000, 0.19], [Infinity, 0.20]] },
         YT: { bpa: 16452, brackets: [[58523, 0.064], [117045, 0.09], [181440, 0.109], [500000, 0.128], [Infinity, 0.15]] },
         NT: { bpa: 18198, brackets: [[53003, 0.059], [106009, 0.086], [172346, 0.122], [Infinity, 0.1405]] },
@@ -465,6 +534,8 @@
           fed: { bpaMax: 16452, bpaMin: 14829, brackets: [[58523, 0.14], [117045, 0.205], [181440, 0.26], [258482, 0.29], [Infinity, 0.33]] },
           // Self-employed CPP: base 9.9% + first additional 2% (11.9%), CPP2 8%.
           cpp: { ybe: 3500, ympe: 74600, yampe: 85000, baseRate: 0.099, firstAddRate: 0.02, cpp2Rate: 0.08 },
+          // Federal TD1 2026: age amount $9,208 (reduced by 15% of net income over $46,432); Canada employment amount $1,501.
+          credits: { ageAmount: 9208, ageThreshold: 46432, cea: 1501 },
           prov: PROV_2026
         },
         2027: {
@@ -472,13 +543,25 @@
           fed: { bpaMax: 16879, bpaMin: 15214, brackets: [[60044, 0.14], [120088, 0.205], [186157, 0.26], [265203, 0.29], [Infinity, 0.33]] },
           // CPP base rate drops to 9.5% self-employed (4.75% each) in 2027; total 11.5%.
           cpp: { ybe: 3500, ympe: 76700, yampe: 87400, baseRate: 0.095, firstAddRate: 0.02, cpp2Rate: 0.08 },
-          // Only provinces whose 2027 figures are confirmed so far. Add the rest
-          // in January from CRA's 2027 provincial rate page.
+          // Canada employment amount $1,540 (T4127 124th ed.). Age amount and threshold indexed 2.6% from 2026 (estimate until the 2027 TD1 is checked).
+          credits: { ageAmount: 9447, ageThreshold: 47639, cea: 1540 },
+          // All provinces and territories from CRA T4127 Payroll Deductions Formulas, 124th edition
+          // (effective January 1, 2027), Tables 8.1 and 8.2. Quebec stays hidden (no QPP/abatement yet).
           prov: {
-            AB: { bpa: 23225, brackets: [[62424, 0.08], [157344, 0.10], [188813, 0.12], [251750, 0.13], [377625, 0.14], [Infinity, 0.15]] },
-            // ON 2027 surtax thresholds as reported from CRA T4127 (124th ed.); tax reduction indexed by 2.1% (estimate).
+            AB: { bpa: 23225, brackets: [[62424, 0.08], [157344, 0.1], [188813, 0.12], [251750, 0.13], [377625, 0.14], [Infinity, 0.15]] },
+            // BC kept 2026 thresholds for 2027; tax reduction rises to $690 (zero above $44,952).
+            BC: { bpa: 13216, brackets: [[50363, 0.056], [100728, 0.077], [115648, 0.105], [140430, 0.1229], [190405, 0.147], [265545, 0.168], [Infinity, 0.205]], bc: { reduction: 690, threshold: 25570, rate: 0.0356 } },
+            // Manitoba keeps its brackets and basic personal amount frozen.
+            MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] },
+            NB: { bpa: 14019, brackets: [[53693, 0.094], [107388, 0.14], [198902, 0.16], [Infinity, 0.195]] },
+            NL: { bpa: 15495, brackets: [[46152, 0.087], [92303, 0.145], [164792, 0.158], [230710, 0.178], [294734, 0.198], [589469, 0.208], [1178938, 0.213], [Infinity, 0.218]] },
+            NS: { bpa: 12350, brackets: [[32080, 0.0879], [64160, 0.1495], [100827, 0.1667], [162624, 0.175], [Infinity, 0.21]] },
+            NT: { bpa: 18672, brackets: [[54381, 0.059], [108765, 0.086], [176827, 0.122], [Infinity, 0.1405]] },
+            NU: { bpa: 20170, brackets: [[57252, 0.04], [114503, 0.07], [186156, 0.09], [Infinity, 0.115]] },
             ON: { bpa: 13261, brackets: [[55023, 0.0505], [110049, 0.0915], [150000, 0.1116], [220000, 0.1216], [Infinity, 0.1316]], ontario: { surtax: [[5940, 0.20], [7603, 0.36]], reductionBasic: 306 } },
-            MB: { bpa: 15780, brackets: [[47000, 0.108], [100000, 0.1275], [Infinity, 0.174]] }
+            PE: { bpa: 15000, brackets: [[33928, 0.095], [65820, 0.1347], [106890, 0.166], [142520, 0.1762], [200000, 0.19], [Infinity, 0.2]] },
+            SK: { bpa: 21411, brackets: [[55950, 0.105], [159856, 0.125], [Infinity, 0.145]] },
+            YT: { bpa: 16879, brackets: [[60044, 0.064], [120088, 0.09], [186157, 0.109], [500000, 0.128], [Infinity, 0.15]] }
           }
         }
       };
@@ -526,36 +609,117 @@
         return tax;
       }
 
-      // Returns null when that year's (or that province's) rates aren't loaded yet.
-      function calcTaxes(grossIncome, province, year) {
+      // ---------------------------------------------------------------
+      // Tax profile (the survey). Each answer switches specific rules on or off.
+      // With no profile the tracker assumes a full-year resident aged 18-64 with
+      // no other income: the same rules it always used.
+      // ---------------------------------------------------------------
+      const DEFAULT_PROFILE = {
+        residency: 'full', residencyDate: '', age: '18to64', ageMonth: 0, cppStopped: false,
+        structure: 'sole', employment: 0, otherIncome: 0, taxWithheld: 0,
+        priorOwed: 'unsure', gst: 'no', foreign: false
+      };
+      function daysInYear(y) { return ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365; }
+      function dayOfYear(dateStr) {
+        const d = new Date(dateStr + 'T00:00:00');
+        return Math.round((d - new Date(d.getFullYear(), 0, 1)) / 86400000) + 1;
+      }
+      // Part-year residents: personal amounts (basic, age) are prorated by days resident in Canada.
+      function residentShare(p, year) {
+        if (p.residency !== 'arrived' && p.residency !== 'left') return 1;
+        if (!p.residencyDate || parseInt(p.residencyDate.slice(0, 4), 10) !== year) return 1;
+        const n = daysInYear(year), doy = dayOfYear(p.residencyDate);
+        const days = p.residency === 'arrived' ? n - doy + 1 : doy;
+        return Math.max(0, Math.min(1, days / n));
+      }
+      // CPP months: from the month after you turn 18, up to and including the month you turn 70.
+      function cppMonths(p) {
+        if (p.age === 'under18') return 0;
+        if (p.age === '70plus') return p.ageMonth ? p.ageMonth : 0;   // turned 70 this year, or already over 70
+        if (p.age === '65to69' && p.cppStopped) return 0;            // getting CPP and elected to stop contributing
+        if (p.age === '18to64' && p.ageMonth) return 12 - p.ageMonth; // turned 18 this year
+        return 12;
+      }
+
+      // Income tax and CPP on a person's whole year. se = net self-employment income,
+      // emp = employment income (T4 box 14), other = other taxable income (EI, pension, interest...).
+      function taxOn(se, emp, other, province, year, p) {
+        const table = TAX_YEARS[year];
+        const pCfg = table.prov[province];
+        const { fed: fedCfg, cpp: c } = table;
+        const cr = table.credits || { ageAmount: 0, ageThreshold: 0, cea: 0 };
+        const f = cppMonths(p) / 12;
+        const ybe = c.ybe * f, ympe = c.ympe * f, yampe = c.yampe * f;
+        const E = Math.max(0, emp) * f, S = Math.max(0, se) * f;
+        // Employment earnings use up the CPP exemption and ceiling first; self-employment fills the rest.
+        const bandE = Math.max(0, Math.min(E, ympe) - ybe);
+        const bandS = Math.max(0, Math.min(E + S, ympe) - ybe) - bandE;
+        const band2E = Math.max(0, Math.min(E, yampe) - ympe);
+        const band2S = Math.max(0, Math.min(E + S, yampe) - ympe) - band2E;
+        const r1 = c.baseRate + c.firstAddRate;                    // both halves, base + first additional
+        const cppSE = bandS * r1 + band2S * c.cpp2Rate;             // self-employed pay both halves
+        const cppEmp = (bandE * r1 + band2E * c.cpp2Rate) / 2;      // already taken off paycheques
+        // Deductible: on self-employment, the employer-equivalent half plus the enhanced parts of the
+        // employee half; on employment, the enhanced parts. Credit: the employee half of the base rate.
+        const cppDeduction = bandS * r1 / 2 + bandS * c.firstAddRate / 2 + band2S * c.cpp2Rate
+          + bandE * c.firstAddRate / 2 + band2E * c.cpp2Rate / 2;
+        const baseCppCredit = (bandE + bandS) * c.baseRate / 2;
+        const taxable = Math.max(0, Math.max(0, se) + Math.max(0, emp) + Math.max(0, other) - cppDeduction);
+
+        const share = residentShare(p, year);
+        const ceaAmt = Math.min(Math.max(0, emp), cr.cea);
+        let ageAmt = 0;
+        if (p.age === '65to69' || p.age === '70plus') {
+          ageAmt = Math.max(0, cr.ageAmount * share - 0.15 * Math.max(0, taxable - cr.ageThreshold * share));
+        }
+        const fedBpa = federalBpa(taxable, fedCfg);
+        const low = fedCfg.brackets[0][1];
+        const fed = Math.max(0, calcBracketTax(taxable, fedCfg.brackets) - (fedBpa * share + baseCppCredit + ceaAmt + ageAmt) * low);
+
+        const pLow = pCfg.brackets[0][1];
+        const provBpa = (province === 'YT' ? fedBpa : pCfg.bpa) * share;
+        const provCea = province === 'YT' ? ceaAmt : 0;   // Yukon also has a territorial Canada employment amount
+        let prov = Math.max(0, calcBracketTax(taxable, pCfg.brackets) - (provBpa + baseCppCredit + provCea) * pLow);
+        if (pCfg.ontario) prov = applyOntario(prov, taxable, pCfg.ontario);
+        if (pCfg.bc) prov = Math.max(0, prov - Math.max(0, pCfg.bc.reduction - pCfg.bc.rate * Math.max(0, taxable - pCfg.bc.threshold)));
+        return { fed, prov, cppSE, cppEmp, taxable };
+      }
+
+      // Tax and CPP caused by the self-employment income, on top of the rest of the profile.
+      // Returns null when that year's (or province's) rates aren't loaded, or { unsupported }
+      // for situations the tracker can't estimate.
+      function calcTaxes(netSE, province, year, opts = {}) {
         const table = TAX_YEARS[year];
         const pCfg = table && table.prov[province];
         if (!table || !pCfg) return null;
-        if (grossIncome <= 0) return { fed: 0, prov: 0, cpp: 0, total: 0 };
-        const { fed: fedCfg, cpp: c } = table;
-
-        const cppBaseEarnings = Math.max(0, Math.min(grossIncome, c.ympe) - c.ybe);
-        const cpp1Total = cppBaseEarnings * (c.baseRate + c.firstAddRate);
-        const cpp2Earnings = Math.max(0, Math.min(grossIncome, c.yampe) - c.ympe);
-        const cpp2Total = cpp2Earnings * c.cpp2Rate;
-        const totalCpp = cpp1Total + cpp2Total;
-
-        // Deductible: the "employer" half of everything, plus the employee half of
-        // the enhanced parts. Credit: the employee half of the base contribution.
-        const cppDeduction = (cpp1Total / 2) + (cppBaseEarnings * c.firstAddRate / 2) + cpp2Total;
-        const taxableIncome = Math.max(0, grossIncome - cppDeduction);
-        const baseCppCredit = cppBaseEarnings * c.baseRate / 2;
-
-        const fedBpa = federalBpa(taxableIncome, fedCfg);
-        const fedGross = calcBracketTax(taxableIncome, fedCfg.brackets);
-        const fed = Math.max(0, fedGross - (fedBpa + baseCppCredit) * fedCfg.brackets[0][1]);
-
-        const provGross = calcBracketTax(taxableIncome, pCfg.brackets);
-        const provBpa = province === 'YT' ? fedBpa : pCfg.bpa;
-        let prov = Math.max(0, provGross - (provBpa + baseCppCredit) * pCfg.brackets[0][1]);
-        if (pCfg.ontario) prov = applyOntario(prov, taxableIncome, pCfg.ontario);
-
-        return { fed, prov, cpp: totalCpp, total: fed + prov + totalCpp };
+        const p = { ...DEFAULT_PROFILE, ...(opts.profile || {}) };
+        if (p.residency === 'nonresident') {
+          return { unsupported: "Non-residents are taxed under different rules (Canadian-source income, withholding and a non-resident return), so the tracker can't estimate this. The $30k GST monitor still works." };
+        }
+        if (p.structure === 'corp') {
+          return { unsupported: "Corporations file a T2 return and pay corporate tax, which this tracker doesn't estimate. It's built for sole proprietors and partners." };
+        }
+        const emp = Math.max(0, Number(p.employment) || 0), other = Math.max(0, Number(p.otherIncome) || 0);
+        const all = taxOn(netSE, emp, other, province, year, p);
+        const base = (emp || other) ? taxOn(0, emp, other, province, year, p) : { fed: 0, prov: 0 };
+        // Federal foreign tax credit on business income: the lesser of the eligible foreign tax
+        // and the federal tax on that income. Provinces only credit foreign tax on non-business income.
+        let ftc = 0;
+        const fx = opts.foreign;
+        if (fx && fx.eligibleTaxCad > 0) {
+          const totalIncome = Math.max(0, netSE) + emp + other;
+          const portion = totalIncome > 0 ? Math.min(1, Math.max(0, fx.netForeign) / totalIncome) : 0;
+          ftc = Math.min(fx.eligibleTaxCad, all.fed * portion);
+        }
+        const fed = Math.max(0, all.fed - base.fed - ftc);
+        const prov = Math.max(0, all.prov - base.prov);
+        const total = fed + prov + all.cppSE;
+        const withheld = Math.max(0, Number(p.taxWithheld) || 0);
+        // Owing at filing: all income tax, less the foreign credit and tax already deducted, plus self-employed CPP.
+        let balanceOwing = null;
+        if (withheld > 0) balanceOwing = all.fed - ftc + all.prov + all.cppSE - withheld;
+        else if (!emp && !other) balanceOwing = total;
+        return { fed, prov, cpp: all.cppSE, total, ftc, balanceOwing, cppMonths: cppMonths(p), residentShare: residentShare(p, year) };
       }
 
       function expenseYear(x) { return parseInt((x.expense_date || '').slice(0, 4), 10); }
@@ -664,7 +828,9 @@
 
         const ded = calcDeductions(taxYear);
         const netIncome = Math.max(0, grossYTD - ded.total);
-        const taxes = calcTaxes(netIncome, prov, taxYear);
+        const prof = profileFor(taxYear);
+        const fx = foreignSummary(taxYear, grossYTD, netIncome);
+        const taxes = calcTaxes(netIncome, prov, taxYear, { profile: prof, foreign: fx });
         document.getElementById('kpiNetIncome').textContent = `Expenses ${fmt(ded.total)} · Taxed on ${fmt(netIncome)}`;
 
         document.getElementById('kpiGrossLabel').textContent = `${taxYear} Gross Income`;
@@ -672,7 +838,12 @@
         document.getElementById('kpiGross').textContent = fmt(grossYTD);
         document.getElementById('kpiCount').textContent = `${yearCount} ${yearCount === 1 ? 'entry' : 'entries'} in ${taxYear}`;
 
-        if (taxes) {
+        if (taxes && taxes.unsupported) {
+          document.getElementById('kpiTotalTax').textContent = '—';
+          document.getElementById('kpiTaxSplit').textContent = 'Not estimated for your tax profile (see the note above).';
+          document.getElementById('kpiNet').textContent = '—';
+          document.getElementById('kpiEffRate').textContent = 'Not estimated';
+        } else if (taxes) {
           const net = Math.max(0, grossYTD - ded.paid - taxes.total);
           const effRate = grossYTD > 0 ? (taxes.total / grossYTD) * 100 : 0;
           document.getElementById('kpiTotalTax').textContent = fmt(taxes.total);
@@ -703,6 +874,12 @@
           pill.className = 'rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
         }
 
+        if (prof.gst === 'yes') {
+          pill.textContent = 'GST registered';
+          pill.className = 'rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300';
+          document.getElementById('kpiRemaining').textContent = 'Registered: charge GST/HST on taxable sales';
+        }
+
         const pct4Q = Math.min(100, (rolling4Q / 30000) * 100);
         const pct1Q = Math.min(100, (current1Q / 30000) * 100);
         document.getElementById('bar4QLabel').textContent = `${fmt(rolling4Q)} / $30,000 (${pct4Q.toFixed(1)}%)`;
@@ -713,6 +890,8 @@
         document.getElementById('bar1QFill').style.width = `${pct1Q}%`;
         document.getElementById('bar1QFill').className = `h-full rounded-full transition-all duration-300 ${pct1Q >= 100 ? 'bg-red-500' : 'bg-blue-500'}`;
 
+        renderProfileCard(taxYear, prof, taxes, fx);
+        if (fxOn() !== !!prof.foreign) setFxVisibility(!!prof.foreign);
         renderExpenses(taxYear, ded);
         updateFreeUsage(taxYear);
         document.getElementById('ledgerCount').textContent = `${entries.length} records`;
@@ -731,10 +910,16 @@
 
           const srcTd = el('td', 'whitespace-nowrap py-3 pr-3');
           srcTd.appendChild(el('span', 'rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300', e.source || ''));
+          if (e.country && e.country !== 'CA') srcTd.appendChild(el('span', 'ml-1.5 rounded-md bg-sky-100 px-1.5 py-0.5 text-[11px] font-semibold text-sky-700 dark:bg-sky-950 dark:text-sky-300', `🌐 ${e.country}`));
           tr.appendChild(srcTd);
 
           tr.appendChild(el('td', 'py-3 pr-3 text-xs text-slate-600 dark:text-slate-300', e.client_or_note || '—'));
-          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', fmt(e.gross_amount)));
+          const amtTd = el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', fmt(e.gross_amount));
+          if (e.currency && e.currency !== 'CAD' && e.original_amount !== null && e.original_amount !== undefined) {
+            amtTd.appendChild(el('div', 'text-[11px] font-normal text-slate-400 dark:text-slate-500', `${e.currency} ${Number(e.original_amount).toFixed(2)}`));
+          }
+          if (parseFloat(e.foreign_tax_cad) > 0) amtTd.appendChild(el('div', 'text-[11px] font-normal text-sky-600 dark:text-sky-400', `Foreign tax ${fmt(e.foreign_tax_cad)}`));
+          tr.appendChild(amtTd);
 
           const actTd = el('td', 'whitespace-nowrap py-3 text-right');
           const btn = el('button', 'delete-btn text-xs font-medium text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300', 'Delete');
@@ -770,7 +955,11 @@
           const note = ruleNote(x);
           if (note) descTd.appendChild(el('div', 'mt-0.5 text-[11px] text-slate-400 dark:text-slate-500', note));
           tr.appendChild(descTd);
-          tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right text-slate-700 dark:text-slate-300', fmt(x.amount)));
+          const paidTd = el('td', 'whitespace-nowrap py-3 pr-3 text-right text-slate-700 dark:text-slate-300', fmt(x.amount));
+          if (x.currency && x.currency !== 'CAD' && x.original_amount !== null && x.original_amount !== undefined) {
+            paidTd.appendChild(el('div', 'text-[11px] text-slate-400 dark:text-slate-500', `${x.currency} ${Number(x.original_amount).toFixed(2)}`));
+          }
+          tr.appendChild(paidTd);
           const dedNow = deductibleOf(x, taxYear);
           tr.appendChild(el('td', 'whitespace-nowrap py-3 pr-3 text-right font-semibold text-slate-900 dark:text-white', isCapitalExpense(x) ? `${fmt(dedNow)} (${taxYear} CCA)` : fmt(dedNow)));
           const actTd = el('td', 'whitespace-nowrap py-3 text-right');
@@ -793,11 +982,16 @@
         if (!dateVal || isNaN(amtVal) || amtVal < 0) return showError('Please enter a valid date and amount for the expense.');
         if (pctVal !== null && (isNaN(pctVal) || pctVal <= 0 || pctVal > 100)) return showError('Override % must be between 1 and 100, or left blank to use the rule.');
         const category = document.getElementById('expCategory').value;
+        let conv;
+        try { conv = await toCad('exp', amtVal, dateVal); } catch (err) { return showError(err.message); }
         const record = {
           expense_date: dateVal,
           category,
           description: document.getElementById('expDesc').value.trim(),
-          amount: amtVal,
+          amount: conv.cad,
+          currency: conv.cur,
+          original_amount: conv.cur === 'CAD' ? null : amtVal,
+          fx_rate: conv.cur === 'CAD' ? null : Math.round(conv.rate * 1e6) / 1e6,
           business_pct: pctVal,
           is_capital: category === 'equipment'
         };
@@ -813,6 +1007,8 @@
         document.getElementById('expDesc').value = '';
         document.getElementById('expAmount').value = '';
         document.getElementById('expPct').value = '';
+        document.getElementById('expCadOverride').value = '';
+        updateFxPreview('exp');
         updateRuleHint();
         render();
       }
@@ -920,7 +1116,8 @@
           if (error) return showError(`Load failed: ${error.message}`);
           entries = data || [];
 
-          const { data: prof } = await sb.from('tax_profiles').select('province, expense_rules').eq('user_id', currentUser.id).maybeSingle();
+          const { data: prof } = await sb.from('tax_profiles').select('province, expense_rules, survey').eq('user_id', currentUser.id).maybeSingle();
+          surveyAnswers = (prof && prof.survey && typeof prof.survey === 'object') ? prof.survey : {};
           if (prof && prof.province) applySavedProvince(prof.province);
           rules = mergeRules(prof && prof.expense_rules);
 
@@ -945,6 +1142,7 @@
           const savedProv = localStorage.getItem(PROV_KEY);
           applySavedProvince(savedProv);
           try { rules = mergeRules(JSON.parse(localStorage.getItem(RULES_KEY) || 'null')); } catch { rules = defaultRules(); }
+          try { surveyAnswers = JSON.parse(localStorage.getItem(SURVEY_KEY) || '{}') || {}; } catch { surveyAnswers = {}; }
         }
         renderRules();
         updateRuleHint();
@@ -965,12 +1163,24 @@
           return showError(freeLimitMessage(entryYear));
         }
 
+        let conv;
+        try { conv = await toCad('entry', amtVal, dateVal); } catch (err) { return showError(err.message); }
+        const country = fxOn() ? document.getElementById('entryCountry').value : 'CA';
+        const foreignTax = fxOn() ? (parseFloat(document.getElementById('entryForeignTax').value) || 0) : 0;
+        if (foreignTax < 0) return showError('Foreign tax withheld must be zero or more.');
+        const foreignTaxCad = round2(foreignTax * conv.rate);
+        if (foreignTaxCad > conv.cad) return showError("Foreign tax withheld can't be more than the gross amount.");
         const record = {
           entry_date: dateVal,
           source: document.getElementById('entrySource').value,
           client_or_note: document.getElementById('entryNote').value.trim(),
-          gross_amount: amtVal,
-          is_taxable_supply: document.getElementById('entryTaxable').checked
+          gross_amount: conv.cad,
+          is_taxable_supply: document.getElementById('entryTaxable').checked,
+          currency: conv.cur,
+          original_amount: conv.cur === 'CAD' ? null : amtVal,
+          fx_rate: conv.cur === 'CAD' ? null : Math.round(conv.rate * 1e6) / 1e6,
+          country: country && country !== 'CA' ? country : null,
+          foreign_tax_cad: foreignTaxCad
         };
 
         if (sb && currentUser) {
@@ -985,6 +1195,9 @@
 
         document.getElementById('entryNote').value = '';
         document.getElementById('entryAmount').value = '';
+        document.getElementById('entryForeignTax').value = '';
+        document.getElementById('entryCadOverride').value = '';
+        updateFxPreview('entry');
         render();
       }
 
@@ -1087,7 +1300,9 @@
         const income = entries
           .filter((e) => parseInt((e.entry_date || '').slice(0, 4), 10) === taxYear)
           .sort((a, b) => a.entry_date.localeCompare(b.entry_date))
-          .map((e) => ({ date: e.entry_date, source: e.source || '', note: e.client_or_note || '', amount: round2(parseFloat(e.gross_amount)), taxable: !!e.is_taxable_supply }));
+          .map((e) => ({ date: e.entry_date, source: e.source || '', note: e.client_or_note || '', amount: round2(parseFloat(e.gross_amount)), taxable: !!e.is_taxable_supply,
+            currency: e.currency || 'CAD', original: (e.original_amount === null || e.original_amount === undefined) ? null : Number(e.original_amount),
+            country: e.country || '', foreignTax: round2(parseFloat(e.foreign_tax_cad) || 0) }));
         const exp = expenses
           .filter((x) => expenseYear(x) === taxYear || deductibleOf(x, taxYear) > 0)
           .sort((a, b) => a.expense_date.localeCompare(b.expense_date))
@@ -1108,8 +1323,12 @@
         const taxableSupplies = round2(income.filter((e) => e.taxable).reduce((sum, e) => sum + e.amount, 0));
         const ded = calcDeductions(taxYear);
         const net = round2(Math.max(0, gross - ded.total));
-        const taxes = calcTaxes(net, province, taxYear);
+        const profile = profileFor(taxYear);
+        const fx = foreignSummary(taxYear, gross, net);
+        const taxes = calcTaxes(net, province, taxYear, { profile, foreign: fx });
         return {
+          profile, fx,
+          profileText: profile.complete ? profileChips(profile, taxYear).join(' · ') : 'Survey not completed (assumes resident all year, age 18-64, no other income)',
           taxYear, province, provinceName: PROVINCE_NAMES[province] || province,
           generated: new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' }),
           account: currentUser ? currentUser.email : '',
@@ -1124,18 +1343,27 @@
         const rows = [
           ['Tax year', String(r.taxYear)],
           ['Province / territory', r.provinceName],
+          ['Tax profile', r.profileText],
           ['Gross income', r.gross],
           ['Business expenses deducted', r.deductions],
           ['  of which equipment (CCA estimate)', r.cca],
           ['Net business income (taxed on)', r.net]
         ];
-        if (r.taxes) {
-          rows.push(['Estimated federal tax', round2(r.taxes.fed)], ['Estimated provincial tax', round2(r.taxes.prov)],
+        const otherIncome = (r.profile.employment || 0) + (r.profile.otherIncome || 0);
+        if (r.taxes && r.taxes.unsupported) {
+          rows.push(['Estimated tax + CPP', `Not estimated: ${r.taxes.unsupported}`]);
+        } else if (r.taxes) {
+          if (otherIncome > 0) rows.push(['Other income in your profile (job, EI, etc.)', round2(otherIncome)]);
+          rows.push(['Estimated federal tax' + (otherIncome > 0 ? ' added by self-employment' : ''), round2(r.taxes.fed)],
+            ['Estimated provincial tax' + (otherIncome > 0 ? ' added by self-employment' : ''), round2(r.taxes.prov)],
             ['Estimated CPP (self-employed)', round2(r.taxes.cpp)], ['Estimated total tax + CPP', round2(r.taxes.total)]);
+          if (r.taxes.ftc > 0) rows.push(['Foreign tax credit applied (federal)', round2(r.taxes.ftc)]);
+          if (otherIncome > 0 && r.taxes.balanceOwing !== null) rows.push(['Estimated balance owing at filing', round2(r.taxes.balanceOwing)]);
         } else {
           rows.push(['Estimated tax + CPP', 'Rates for this year are not published yet']);
         }
         rows.push(['GST taxable supplies this year', r.taxableSupplies]);
+        if (r.fx && r.fx.incomeCad > 0) rows.push(['Foreign income included (CAD)', round2(r.fx.incomeCad)], ['Foreign tax withheld (CAD)', round2(r.fx.taxCad)]);
         return rows;
       }
 
@@ -1145,8 +1373,9 @@
         const lines = [
           `JUN CREATIVE WORKS TAX TRACKER - ${r.taxYear} (${r.province}) - generated ${r.generated}`, '',
           'SUMMARY', ...summaryRows(r).map((row) => row.map(cell).join(',')), '',
-          'INCOME', ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply'].join(','),
-          ...r.income.map((e) => [e.date, cell(e.source), cell(e.note), e.amount.toFixed(2), e.taxable ? 'Yes' : 'No'].join(',')), '',
+          'INCOME', ['Date', 'Source', 'Client / Note', 'Gross Amount (CAD)', 'CRA Taxable Supply', 'Currency', 'Original Amount', 'Country', 'Foreign Tax (CAD)'].join(','),
+          ...r.income.map((e) => [e.date, cell(e.source), cell(e.note), e.amount.toFixed(2), e.taxable ? 'Yes' : 'No', e.currency,
+            e.original === null ? '' : e.original.toFixed(2), e.country, e.foreignTax.toFixed(2)].join(',')), '',
           'EXPENSES', ['Date', 'Category', 'T2125 Line', 'Description', 'Amount Paid (CAD)', 'Business Use %', `Deductible in ${r.taxYear} (CAD)`].join(','),
           ...r.expenses.map((x) => [x.date, cell(x.category), x.line, cell(x.description), x.paid.toFixed(2), x.pct.toFixed(0), x.deductible.toFixed(2)].join(',')), '',
           `T2125 EXPENSE SUMMARY ${r.taxYear} (estimate; equipment uses a 20% CCA estimate)`, ['T2125 Line', 'Category', 'Deductible (CAD)'].join(','),
@@ -1186,9 +1415,9 @@
         const sumRows = [[`Jun Creative Works Tax Tracker - ${r.taxYear}`, ''], [`Generated ${r.generated}`, ''], ['', ''], ...summaryRows(r),
           ['', ''], ['Estimates only, not tax advice. Check figures with CRA or an accountant before filing.', '']];
         X.utils.book_append_sheet(wb, sheet(sumRows, [42, 22], [1], 3), 'Summary');
-        X.utils.book_append_sheet(wb, sheet([['Date', 'Source', 'Client / Note', 'Gross (CAD)', 'GST taxable supply'],
-          ...r.income.map((e) => [e.date, e.source, e.note, e.amount, e.taxable ? 'Yes' : 'No']),
-          [], ['Total', '', '', r.gross, '']], [12, 22, 40, 14, 18], [3], 1), 'Income');
+        X.utils.book_append_sheet(wb, sheet([['Date', 'Source', 'Client / Note', 'Gross (CAD)', 'GST taxable supply', 'Currency', 'Original amount', 'Country', 'Foreign tax (CAD)'],
+          ...r.income.map((e) => [e.date, e.source, e.note, e.amount, e.taxable ? 'Yes' : 'No', e.currency, e.original === null ? '' : e.original, e.country, e.foreignTax]),
+          [], ['Total', '', '', r.gross, '', '', '', '', round2(r.income.reduce((t, e) => t + e.foreignTax, 0))]], [12, 22, 40, 14, 18, 10, 15, 9, 16], [3, 8], 1), 'Income');
         X.utils.book_append_sheet(wb, sheet([['Date', 'Category', 'T2125 line', 'Description', 'Paid (CAD)', 'Business %', `Deductible ${r.taxYear} (CAD)`],
           ...r.expenses.map((x) => [x.date, x.category, x.line, x.description + (x.carried ? ' (bought earlier, CCA)' : ''), x.paid, x.pct, x.deductible]),
           [], ['Total', '', '', '', '', '', r.deductions]], [12, 36, 10, 40, 12, 11, 18], [4, 6], 1), 'Expenses');
@@ -1233,7 +1462,7 @@
         y = doc.lastAutoTable.finalY + 24;
         section('Income', y);
         autoTable(doc, { startY: y + 6, head: [['Date', 'Source', 'Client / note', 'GST', 'Gross']],
-          body: r.income.length ? [...r.income.map((e) => [e.date, pdfText(e.source), pdfText(e.note), e.taxable ? 'Yes' : 'No', fmt(e.amount)]), ['', '', 'Total', '', fmt(r.gross)]] : [['', '', 'No income this year', '', '']],
+          body: r.income.length ? [...r.income.map((e) => [e.date, pdfText(e.source), pdfText(e.note + (e.original !== null && e.currency !== 'CAD' ? ` (${e.currency} ${e.original.toFixed(2)})` : '') + (e.country ? ` [${e.country}${e.foreignTax > 0 ? `, tax ${fmt(e.foreignTax)}` : ''}]` : '')), e.taxable ? 'Yes' : 'No', fmt(e.amount)]), ['', '', 'Total', '', fmt(r.gross)]] : [['', '', 'No income this year', '', '']],
           headStyles: head, styles: { fontSize: 8 }, columnStyles: { 0: { cellWidth: 62 }, 3: { cellWidth: 34 }, 4: { halign: 'right', cellWidth: 72 } }, margin: { left } });
         y = doc.lastAutoTable.finalY + 24;
         section('Expenses', y);
@@ -1333,6 +1562,536 @@
         }
       }
 
+      // ---------------------------------------------------------------
+      // Tax profile survey: 8 questions, answers saved per tax year.
+      // ---------------------------------------------------------------
+      const SURVEY_KEY = 'jcw_tax_tracker_survey_v1';
+      const SURVEY_STEPS = 8;
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const SURVEY_PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'SK', 'YT'];
+      const SURVEY_INPUT = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500';
+      let surveyAnswers = {};
+      let surveyDraft = null, surveyStep = 0, surveyYear = 0;
+
+      function profileFor(year) {
+        const a = surveyAnswers[String(year)];
+        return a ? { ...DEFAULT_PROFILE, ...a, complete: true } : { ...DEFAULT_PROFILE, complete: false };
+      }
+      function latestAnswers() {
+        const years = Object.keys(surveyAnswers).sort();
+        return years.length ? surveyAnswers[years[years.length - 1]] : null;
+      }
+      async function saveSurvey() {
+        if (sb && currentUser) {
+          const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, survey: surveyAnswers });
+          if (error) showError(`Profile save failed: ${error.message}`);
+        } else {
+          try { localStorage.setItem(SURVEY_KEY, JSON.stringify(surveyAnswers)); } catch { /* storage may be unavailable */ }
+        }
+      }
+
+      function openSurvey() {
+        surveyYear = parseInt(document.getElementById('taxYearSelect').value, 10);
+        const own = surveyAnswers[String(surveyYear)];
+        const base = own || latestAnswers() || {};
+        const sameYear = !!own;
+        surveyDraft = {
+          residency: sameYear ? base.residency || '' : (base.residency === 'nonresident' ? 'nonresident' : base.residency ? 'full' : ''),
+          residencyDate: sameYear ? base.residencyDate || '' : '',
+          age: base.age || '', turned: sameYear && !!base.ageMonth, ageMonth: sameYear ? base.ageMonth || 0 : 0, cppStopped: !!base.cppStopped,
+          province: base.province || document.getElementById('provinceSelect').value,
+          structure: base.structure || '',
+          // Income amounts change every year, so they're only kept for the same year.
+          hasOther: sameYear ? (base.employment || base.otherIncome || base.taxWithheld ? 'yes' : 'no') : '',
+          employment: sameYear && base.employment ? base.employment : '', otherIncome: sameYear && base.otherIncome ? base.otherIncome : '',
+          taxWithheld: sameYear && base.taxWithheld ? base.taxWithheld : '',
+          priorOwed: sameYear ? base.priorOwed || '' : '', gst: base.gst || '',
+          foreign: base.foreign === true ? 'yes' : (base.foreign === false ? 'no' : '')
+        };
+        surveyStep = 0;
+        const modal = document.getElementById('surveyModal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        renderSurveyStep();
+      }
+      function closeSurvey() {
+        const modal = document.getElementById('surveyModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        surveyDraft = null;
+      }
+
+      function optionCard(name, value, label, sub, checked) {
+        const lab = el('label', 'flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-emerald-400 dark:border-slate-700 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 dark:has-[:checked]:bg-emerald-950/40');
+        const input = document.createElement('input');
+        input.type = 'radio'; input.name = name; input.value = value; input.checked = !!checked;
+        input.className = 'mt-0.5 h-4 w-4 shrink-0 accent-emerald-500';
+        const txt = el('span', 'text-sm');
+        txt.appendChild(el('span', 'block font-medium text-slate-900 dark:text-white', label));
+        if (sub) txt.appendChild(el('span', 'mt-0.5 block text-xs leading-snug text-slate-500 dark:text-slate-400', sub));
+        lab.append(input, txt);
+        return lab;
+      }
+      function fieldInput(field, labelText, type, value, attrs = {}) {
+        const wrap = el('div');
+        const id = `sv_${field}`;
+        const lab = el('label', 'block text-xs font-medium text-slate-600 dark:text-slate-400', labelText);
+        lab.htmlFor = id;
+        const input = document.createElement('input');
+        input.id = id; input.type = type; input.dataset.field = field; input.className = SURVEY_INPUT;
+        if (value !== undefined && value !== null) input.value = value;
+        Object.entries(attrs).forEach(([k, v]) => input.setAttribute(k, v));
+        wrap.append(lab, input);
+        return wrap;
+      }
+      function monthSelect(field, labelText, value) {
+        const wrap = el('div');
+        const lab = el('label', 'block text-xs font-medium text-slate-600 dark:text-slate-400', labelText);
+        lab.htmlFor = `sv_${field}`;
+        const sel = document.createElement('select');
+        sel.id = `sv_${field}`; sel.dataset.field = field; sel.className = SURVEY_INPUT;
+        const blank = document.createElement('option'); blank.value = '0'; blank.textContent = 'Choose a month'; sel.appendChild(blank);
+        MONTHS.forEach((m, i) => { const o = document.createElement('option'); o.value = String(i + 1); o.textContent = m; sel.appendChild(o); });
+        sel.value = String(value || 0);
+        wrap.append(lab, sel);
+        return wrap;
+      }
+      function checkLine(field, labelText, checked) {
+        const lab = el('label', 'flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300');
+        const box = document.createElement('input');
+        box.type = 'checkbox'; box.dataset.field = field; box.checked = !!checked;
+        box.className = 'mt-0.5 h-4 w-4 rounded border-slate-300 accent-emerald-500';
+        lab.append(box, el('span', '', labelText));
+        return lab;
+      }
+
+      function renderSurveyStep() {
+        const d = surveyDraft, y = surveyYear;
+        const body = document.getElementById('surveyBody');
+        body.replaceChildren();
+        document.getElementById('surveyError').classList.add('hidden');
+        const review = surveyStep >= SURVEY_STEPS;
+        document.getElementById('surveyStepLabel').textContent = review ? `Review · ${y} tax profile` : `Question ${surveyStep + 1} of ${SURVEY_STEPS} · ${y} tax year`;
+        document.getElementById('surveyProgress').style.width = `${Math.round(((review ? SURVEY_STEPS : surveyStep + 1) / SURVEY_STEPS) * 100)}%`;
+        document.getElementById('surveyBackBtn').classList.toggle('invisible', surveyStep === 0);
+        document.getElementById('surveyNextBtn').textContent = review ? 'Save profile' : (surveyStep === SURVEY_STEPS - 1 ? 'Review' : 'Next');
+        const q = document.getElementById('surveyQuestion'), why = document.getElementById('surveyWhy');
+        const radios = (name, opts) => {
+          const wrap = el('div', 'space-y-2');
+          opts.forEach(([v, label, sub]) => wrap.appendChild(optionCard(name, v, label, sub, d[name] === v)));
+          body.appendChild(wrap);
+        };
+        const extra = () => { const box = el('div', 'space-y-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-950'); body.appendChild(box); return box; };
+        switch (surveyStep) {
+          case 0:
+            q.textContent = `In ${y}, were you a resident of Canada for tax purposes?`;
+            why.textContent = 'Residents pay Canadian tax on income from anywhere in the world. If you moved to or left Canada this year, your personal amounts are prorated by the days you lived here.';
+            radios('residency', [
+              ['full', 'Yes, all year'],
+              ['arrived', `Yes, I moved to Canada during ${y}`, 'Personal amounts are prorated from the day you arrived'],
+              ['left', `Yes, until I left Canada during ${y}`, 'Personal amounts are prorated up to the day you left'],
+              ['nonresident', "No, I'm not a resident of Canada", "Different rules apply, so the tracker will say so instead of guessing"]
+            ]);
+            if (d.residency === 'arrived' || d.residency === 'left') {
+              extra().appendChild(fieldInput('residencyDate', d.residency === 'arrived' ? 'Date you arrived' : 'Date you left', 'date', d.residencyDate, { min: `${y}-01-01`, max: `${y}-12-31` }));
+            }
+            break;
+          case 1: {
+            q.textContent = `How old were you on December 31, ${y}?`;
+            why.textContent = 'CPP applies from the month after you turn 18 until the month you turn 70. At 65 or older you also get the age amount credit.';
+            radios('age', [['under18', 'Under 18'], ['18to64', '18 to 64'], ['65to69', '65 to 69'], ['70plus', '70 or older']]);
+            if (d.age === '18to64' || d.age === '70plus') {
+              const box = extra();
+              box.appendChild(checkLine('turned', d.age === '18to64' ? `I turned 18 in ${y}` : `I turned 70 in ${y}`, d.turned));
+              if (d.turned) box.appendChild(monthSelect('ageMonth', 'Birthday month', d.ageMonth));
+            } else if (d.age === '65to69') {
+              extra().appendChild(checkLine('cppStopped', 'I get my CPP retirement pension and chose to stop paying CPP contributions', d.cppStopped));
+            } else if (d.age === 'under18') {
+              body.appendChild(el('p', 'rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
+                "The Tracker is for adults 18 and over, as our Terms of Service say. If you're under 18, please ask a parent or guardian for help with your taxes. Good to know: CPP doesn't apply to self-employment income before you turn 18. Your answers won't be saved."));
+            }
+            break;
+          }
+          case 2: {
+            q.textContent = `Which province or territory did you live in on December 31, ${y}?`;
+            why.textContent = "Where you lived on December 31 decides the provincial or territorial tax for the whole year. Quebec isn't supported yet.";
+            const wrap = el('div');
+            const sel = document.createElement('select');
+            sel.dataset.field = 'province'; sel.className = SURVEY_INPUT; sel.id = 'sv_province';
+            SURVEY_PROVINCES.forEach((code) => { const o = document.createElement('option'); o.value = code; o.textContent = PROVINCE_NAMES[code]; sel.appendChild(o); });
+            sel.value = SURVEY_PROVINCES.includes(d.province) ? d.province : 'AB';
+            d.province = sel.value;
+            wrap.appendChild(sel);
+            body.appendChild(wrap);
+            break;
+          }
+          case 3:
+            q.textContent = 'How is your business set up?';
+            why.textContent = 'Sole proprietors and partners report business income on their personal return (form T2125). A corporation files its own corporate return.';
+            radios('structure', [
+              ['sole', 'Sole proprietor', 'Just you, not incorporated. Most freelancers and musicians'],
+              ['partner', 'Partner in a partnership', "You'll enter only your share of the income and expenses"],
+              ['corp', 'Corporation', 'An incorporated business (Inc., Ltd., Corp.)']
+            ]);
+            break;
+          case 4:
+            q.textContent = `Besides your own business, did you have other income in ${y}?`;
+            why.textContent = 'Your business income is taxed on top of other income, at your highest rate, and a job already uses up part of the CPP exemption. Tax already taken off your pay lowers what you owe when you file.';
+            radios('hasOther', [['no', 'No, my business is my only income'], ['yes', 'Yes: a job, EI, a pension, interest or other income']]);
+            if (d.hasOther === 'yes') {
+              const box = extra();
+              box.appendChild(fieldInput('employment', 'Employment income, before deductions (T4 box 14)', 'number', d.employment, { min: '0', step: '0.01', placeholder: '0.00' }));
+              box.appendChild(fieldInput('otherIncome', 'Other taxable income (EI, pension, interest, rental…)', 'number', d.otherIncome, { min: '0', step: '0.01', placeholder: '0.00' }));
+              box.appendChild(fieldInput('taxWithheld', 'Income tax already deducted (T4 box 22 and other slips)', 'number', d.taxWithheld, { min: '0', step: '0.01', placeholder: '0.00' }));
+              box.appendChild(el('p', 'text-[11px] leading-snug text-slate-500 dark:text-slate-400', 'Estimates are fine. Use your year-to-date pay stub if you don\'t have your slips yet.'));
+            }
+            break;
+          case 5:
+            q.textContent = `When you filed for ${y - 1} or ${y - 2}, did you owe more than $3,000?`;
+            why.textContent = 'If you owe more than $3,000 this year and also owed more than $3,000 in either of the two years before, CRA expects quarterly instalment payments.';
+            radios('priorOwed', [
+              ['yes', `Yes, for ${y - 1} or ${y - 2}`],
+              ['no', 'No'],
+              ['new', 'This is my first year with business income'],
+              ['unsure', 'Not sure', 'Your notices of assessment in CRA My Account show it']
+            ]);
+            break;
+          case 6:
+            q.textContent = 'Are you registered for GST/HST?';
+            why.textContent = "Under $30,000 of taxable sales you're a small supplier and don't have to register. Once you're registered, you charge GST/HST, and it isn't part of your income.";
+            radios('gst', [
+              ['no', "No, I'm not registered", 'The tracker watches the $30,000 small-supplier limit for you'],
+              ['yes', 'Yes, I have a GST/HST number'],
+              ['unsure', 'Not sure']
+            ]);
+            break;
+          case 7:
+            q.textContent = 'Do you earn income outside Canada, or pay or get paid in other currencies?';
+            why.textContent = 'Canada taxes your income from anywhere. Foreign amounts are converted at the Bank of Canada rate, and foreign tax that was withheld can earn a foreign tax credit.';
+            radios('foreign', [
+              ['no', "No, it's all in Canadian dollars, in Canada"],
+              ['yes', 'Yes, I work abroad or use other currencies', 'Adds currency, country and foreign-tax fields to your forms']
+            ]);
+            break;
+          default: {
+            q.textContent = `Here's what the tracker will apply for ${y}`;
+            why.textContent = 'You can change these answers any time from the Tax profile card.';
+            const ul = el('ul', 'space-y-1.5');
+            describeProfile(cleanDraft(), y).forEach((line) => {
+              const li = el('li', 'flex gap-2 text-sm text-slate-700 dark:text-slate-300');
+              li.append(el('span', 'text-emerald-500', '✓'), el('span', '', line));
+              ul.appendChild(li);
+            });
+            body.appendChild(ul);
+            body.appendChild(el('p', 'rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500 dark:bg-slate-950 dark:text-slate-400',
+              'Not included yet: spouse or partner amounts, dependants, the disability credit, tuition, RRSP and other deductions, EI special benefits for self-employed people, and provincial age amounts. Most of these lower your tax, so the estimate may run a little high. These are estimates, not tax advice.'));
+          }
+        }
+      }
+
+      function readSurveyField(t) {
+        const f = t.dataset.field || t.name;
+        if (!f || !surveyDraft) return;
+        if (t.type === 'checkbox') surveyDraft[f] = t.checked;
+        else if (t.type === 'radio') { if (t.checked) surveyDraft[f] = t.value; }
+        else if (f === 'ageMonth') surveyDraft[f] = parseInt(t.value, 10) || 0;
+        else surveyDraft[f] = t.value;
+      }
+
+      function validateSurveyStep() {
+        const d = surveyDraft, y = surveyYear;
+        const num = (v) => (v === '' || v === null || v === undefined) ? 0 : Number(v);
+        switch (surveyStep) {
+          case 0:
+            if (!d.residency) return 'Choose one option.';
+            if ((d.residency === 'arrived' || d.residency === 'left') && !(d.residencyDate && d.residencyDate.slice(0, 4) === String(y))) return `Enter the date, in ${y}.`;
+            return '';
+          case 1:
+            if (!d.age) return 'Choose one option.';
+            if (d.age === 'under18') return "The Tracker is for adults 18 and over, so we can't save a profile for someone under 18. Please ask a parent or guardian for help.";
+            if (d.turned && (d.age === '18to64' || d.age === '70plus') && !d.ageMonth) return 'Choose your birthday month.';
+            return '';
+          case 2: return SURVEY_PROVINCES.includes(d.province) ? '' : 'Choose a province or territory.';
+          case 3: return d.structure ? '' : 'Choose one option.';
+          case 4:
+            if (!d.hasOther) return 'Choose one option.';
+            if (d.hasOther === 'yes') {
+              const vals = [num(d.employment), num(d.otherIncome), num(d.taxWithheld)];
+              if (vals.some((v) => isNaN(v) || v < 0)) return 'Amounts must be zero or more.';
+              if (vals[0] + vals[1] <= 0) return 'Enter at least one income amount, or choose "No".';
+            }
+            return '';
+          case 5: return d.priorOwed ? '' : 'Choose one option.';
+          case 6: return d.gst ? '' : 'Choose one option.';
+          case 7: return d.foreign ? '' : 'Choose one option.';
+          default: return '';
+        }
+      }
+
+      function cleanDraft() {
+        const d = surveyDraft;
+        const n = (v) => Math.max(0, Math.round((parseFloat(v) || 0) * 100) / 100);
+        const turnedOk = d.turned && (d.age === '18to64' || d.age === '70plus');
+        return {
+          residency: d.residency,
+          residencyDate: (d.residency === 'arrived' || d.residency === 'left') ? d.residencyDate : '',
+          age: d.age, ageMonth: turnedOk ? d.ageMonth : 0, cppStopped: d.age === '65to69' && !!d.cppStopped,
+          province: d.province, structure: d.structure,
+          employment: d.hasOther === 'yes' ? n(d.employment) : 0,
+          otherIncome: d.hasOther === 'yes' ? n(d.otherIncome) : 0,
+          taxWithheld: d.hasOther === 'yes' ? n(d.taxWithheld) : 0,
+          priorOwed: d.priorOwed, gst: d.gst, foreign: d.foreign === 'yes',
+          completedAt: new Date().toISOString()
+        };
+      }
+
+      async function surveyNext() {
+        if (surveyStep >= SURVEY_STEPS) return finishSurvey();
+        const err = validateSurveyStep();
+        const box = document.getElementById('surveyError');
+        if (err) { box.textContent = err; box.classList.remove('hidden'); return; }
+        surveyStep += 1;
+        renderSurveyStep();
+      }
+      function surveyBack() {
+        if (surveyStep > 0) { surveyStep -= 1; renderSurveyStep(); }
+      }
+      async function finishSurvey() {
+        const a = cleanDraft();
+        const year = surveyYear;
+        surveyAnswers[String(year)] = a;
+        closeSurvey();
+        const ps = document.getElementById('provinceSelect');
+        if (a.province && ps.value !== a.province) {
+          ps.value = a.province;
+          ps.dispatchEvent(new Event('change'));
+        }
+        await saveSurvey();
+        render();
+        showNotice(`Saved your ${year} tax profile. Your estimate now uses these answers.`);
+      }
+
+      function describeProfile(a, y) {
+        const lines = [];
+        if (a.residency === 'full') lines.push('Canadian resident all year: full personal amounts.');
+        else if (a.residency === 'arrived' || a.residency === 'left') {
+          const n = daysInYear(y);
+          lines.push(`Part-year resident: personal amounts prorated to ${Math.round(residentShare(a, y) * n)} of ${n} days.`);
+        } else if (a.residency === 'nonresident') lines.push('Non-resident: tax estimates are switched off, because different rules apply.');
+        const m = cppMonths(a);
+        if (a.age === '18to64') lines.push(a.ageMonth ? `CPP for ${m} month${m === 1 ? '' : 's'}, starting the month after you turned 18.` : 'CPP on your self-employment income.');
+        if (a.age === '65to69') lines.push('Age amount credit (65 or older).', a.cppStopped ? 'No CPP: you chose to stop contributing.' : 'CPP still applies until you turn 70.');
+        if (a.age === '70plus') lines.push('Age amount credit (65 or older).', a.ageMonth ? `CPP for ${m} month${m === 1 ? '' : 's'}, up to the month you turned 70.` : 'No CPP (70 or older).');
+        lines.push(`${PROVINCE_NAMES[a.province] || a.province} ${y} tax rates.`);
+        if (a.structure === 'sole') lines.push('Sole proprietor: business income on form T2125.');
+        if (a.structure === 'partner') lines.push("Partner: enter only your share of the partnership's income and expenses.");
+        if (a.structure === 'corp') lines.push("Corporation: tax estimates are switched off (corporate tax isn't supported).");
+        if (a.employment || a.otherIncome) {
+          const parts = [];
+          if (a.employment) parts.push(`${fmt(a.employment)} from a job`);
+          if (a.otherIncome) parts.push(`${fmt(a.otherIncome)} of other income`);
+          lines.push(`Taxed on top of ${parts.join(' and ')}${a.taxWithheld ? `, with ${fmt(a.taxWithheld)} already deducted` : ''}.`);
+        } else lines.push('No other income.');
+        if (a.priorOwed === 'yes') lines.push('Instalment check: on, because you owed over $3,000 before.');
+        else if (a.priorOwed === 'unsure') lines.push("Instalment check: we'll flag it if you owe over $3,000.");
+        else lines.push('Instalments: not required this year.');
+        lines.push(a.gst === 'yes' ? 'GST/HST registered: enter income before GST/HST.' : 'GST: $30,000 small-supplier monitor.');
+        lines.push(a.foreign ? 'Foreign income and currencies: on (Bank of Canada conversion, foreign tax credit, Canada–US treaty check).' : 'Canadian dollars only.');
+        return lines;
+      }
+
+      function profileChips(a, y) {
+        const c = [];
+        c.push({ full: 'Resident all year', arrived: `Arrived in ${y}`, left: `Left in ${y}`, nonresident: 'Non-resident' }[a.residency] || '');
+        c.push({ '18to64': 'Age 18–64', '65to69': 'Age 65–69', '70plus': 'Age 70+' }[a.age] || '');
+        c.push(PROVINCE_NAMES[a.province] || '');
+        c.push({ sole: 'Sole proprietor', partner: 'Partner', corp: 'Corporation' }[a.structure] || '');
+        if (a.employment || a.otherIncome) c.push(`Other income ${fmt((a.employment || 0) + (a.otherIncome || 0))}`);
+        c.push(a.gst === 'yes' ? 'GST registered' : 'Small supplier');
+        if (a.foreign) c.push('Foreign income on');
+        return c.filter(Boolean);
+      }
+
+      const NOTE_TONES = {
+        red: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
+        amber: 'bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200',
+        blue: 'bg-sky-50 text-sky-800 dark:bg-sky-950/50 dark:text-sky-200',
+        slate: 'bg-slate-50 text-slate-600 dark:bg-slate-950 dark:text-slate-300'
+      };
+      function buildTaxNotes(year, prof, taxes, fx) {
+        const notes = [];
+        if (taxes && taxes.unsupported) { notes.push(['red', taxes.unsupported]); return notes; }
+        if (prof.structure === 'partner') notes.push(['slate', "Partnership: enter only your share of the partnership's income and expenses."]);
+        const otherTotal = (prof.employment || 0) + (prof.otherIncome || 0);
+        if (taxes && otherTotal > 0) {
+          let t = `Est. Tax + CPP is what your self-employment adds on top of ${fmt(otherTotal)} of other income.`;
+          if (taxes.balanceOwing !== null) {
+            t += taxes.balanceOwing >= 0
+              ? ` Estimated balance owing when you file: ${fmt(taxes.balanceOwing)}, after ${fmt(prof.taxWithheld)} already deducted.`
+              : ` Estimated refund when you file: ${fmt(-taxes.balanceOwing)}.`;
+          } else t += ' Add the income tax already deducted from your pay (T4 box 22) to your profile to see your balance owing.';
+          notes.push(['slate', t]);
+        }
+        if (taxes) {
+          const owing = taxes.balanceOwing !== null ? taxes.balanceOwing : taxes.total;
+          if (owing > 3000) {
+            const per = fmt(owing / 4);
+            if (prof.priorOwed === 'yes') notes.push(['amber', `Instalments: you'll likely need to pay about ${per} each on March 15, June 15, September 15 and December 15, ${year}. If some of those dates have passed, CRA may charge instalment interest, so it's worth paying what you can now.`]);
+            else if (prof.priorOwed === 'unsure') notes.push(['amber', `You may owe over $3,000 for ${year}. If you also owed over $3,000 for ${year - 1} or ${year - 2}, CRA expects quarterly instalments (about ${per} each). Your notices of assessment in CRA My Account will tell you.`]);
+            else notes.push(['slate', `You'll likely owe over $3,000 for ${year}. Instalments aren't required this year, but CRA will likely ask for them next year if this continues.`]);
+          }
+          if (taxes.residentShare < 1) {
+            const n = daysInYear(year);
+            notes.push(['slate', `Part-year resident: personal amounts prorated to ${Math.round(taxes.residentShare * n)} of ${n} days.`]);
+          }
+          if (prof.complete && taxes.cppMonths === 0) notes.push(['slate', prof.age === '65to69' ? 'No CPP: you chose to stop contributing while getting your CPP pension.' : 'No CPP on your self-employment income (70 or older).']);
+          else if (prof.complete && taxes.cppMonths < 12) notes.push(['slate', `CPP prorated: ${taxes.cppMonths} of 12 months this year.`]);
+        }
+        if (fx && fx.incomeCad > 0) {
+          notes.push(['blue', `Foreign income of ${fmt(fx.incomeCad)} is included in your Canadian income, and it still counts toward the $30k GST test.`]);
+          if (fx.usTaxCad > 0 && fx.usUnderTreaty) {
+            notes.push(['blue', `US tax withheld (${fmt(fx.usTaxCad)}): your US gross is US$${fx.usGrossUsd.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, under the Canada–US treaty's US$15,000 limit for performers, so this tax is usually refunded by the IRS when you file a US return. It isn't used as a Canadian credit.`]);
+          }
+          if (fx.usTaxCad > 0 && fx.usUnknown) {
+            notes.push(['amber', "Some US income isn't recorded in US dollars, so the tracker can't check the US$15,000 treaty limit. If your US gross is under US$15,000, the US tax is usually refundable from the IRS instead."]);
+          }
+          if (taxes && fx.eligibleTaxCad > 0 && taxes.ftc <= 0) {
+            notes.push(['blue', `Foreign tax withheld (${fmt(fx.eligibleTaxCad)}) isn't lowering your estimate yet: there's no federal tax on that income to credit it against so far. Unused foreign business tax may carry forward; worth checking with an accountant.`]);
+          }
+          if (taxes && taxes.ftc > 0) {
+            let t = `Foreign tax credit: ${fmt(taxes.ftc)} applied (federal only, limited to the federal tax on that income).`;
+            if (fx.eligibleTaxCad - taxes.ftc > 1) t += ` The other ${fmt(fx.eligibleTaxCad - taxes.ftc)} may carry forward; worth checking with an accountant.`;
+            notes.push(['blue', t]);
+          }
+        }
+        if (prof.gst === 'yes') notes.push(['slate', "GST/HST registered: enter income before GST/HST (the GST/HST you collect isn't income), and expenses without the GST/HST you claim back."]);
+        return notes;
+      }
+
+      function renderProfileCard(year, prof, taxes, fx) {
+        document.getElementById('profileTitle').textContent = `Your ${year} tax profile`;
+        const chips = document.getElementById('profileChips');
+        const btn = document.getElementById('profileEditBtn');
+        chips.replaceChildren();
+        if (prof.complete) {
+          profileChips(prof, year).forEach((t) => chips.appendChild(el('span', 'rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300', t)));
+          btn.textContent = 'Edit answers';
+        } else {
+          chips.appendChild(el('span', 'text-xs leading-snug text-slate-500 dark:text-slate-400', `Answer 8 quick questions (about 2 minutes) so your ${year} estimate fits you: other income, age, residency, GST status and foreign income.`));
+          btn.textContent = 'Start the survey';
+        }
+        const ul = document.getElementById('taxNotes');
+        ul.replaceChildren();
+        buildTaxNotes(year, prof, taxes, fx).forEach(([tone, text]) => ul.appendChild(el('li', `rounded-lg px-3 py-2 leading-snug ${NOTE_TONES[tone]}`, text)));
+        ul.classList.toggle('hidden', !ul.children.length);
+      }
+
+      // ---------------------------------------------------------------
+      // Foreign currency (Bank of Canada daily rates) and foreign income.
+      // ---------------------------------------------------------------
+      const FX_CURRENCIES = ['CAD', 'USD', 'EUR', 'GBP', 'AUD', 'NZD', 'JPY', 'KRW', 'CNY', 'HKD', 'MXN', 'INR', 'SGD', 'SEK', 'NOK', 'BRL', 'ZAR'];
+      const COUNTRIES = [['CA', 'Canada'], ['US', 'United States'], ['GB', 'United Kingdom'], ['KR', 'South Korea'], ['JP', 'Japan'], ['AU', 'Australia'], ['NZ', 'New Zealand'], ['MX', 'Mexico'], ['FR', 'France'], ['DE', 'Germany'], ['IE', 'Ireland'], ['NL', 'Netherlands'], ['ES', 'Spain'], ['IT', 'Italy'], ['CN', 'China'], ['HK', 'Hong Kong'], ['SG', 'Singapore'], ['IN', 'India'], ['BR', 'Brazil'], ['ZA', 'South Africa'], ['ZZ', 'Another country']];
+      const fxCache = {};
+      const fxPreviewTokens = {};
+      function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+      // Bank of Canada daily rate for a date, or the last one published before it (weekends, holidays).
+      async function getFxRate(cur, dateStr) {
+        if (cur === 'CAD') return { rate: 1, date: dateStr };
+        const key = `${cur}:${dateStr}`;
+        if (fxCache[key]) return fxCache[key];
+        try {
+          const saved = JSON.parse(localStorage.getItem(`jcw_fx_${key}`) || 'null');
+          if (saved && saved.rate > 0) return (fxCache[key] = saved);
+        } catch { /* ignore */ }
+        const start = new Date(`${dateStr}T00:00:00`);
+        start.setDate(start.getDate() - 10);
+        const series = `FX${cur}CAD`;
+        const res = await fetch(`https://www.bankofcanada.ca/valet/observations/${series}/json?start_date=${ymd(start)}&end_date=${dateStr}`);
+        if (!res.ok) throw new Error('rate unavailable');
+        const data = await res.json();
+        const obs = (data.observations || []).filter((o) => o.d <= dateStr && o[series] && parseFloat(o[series].v) > 0);
+        if (!obs.length) throw new Error('rate unavailable');
+        const last = obs[obs.length - 1];
+        const out = { rate: parseFloat(last[series].v), date: last.d };
+        fxCache[key] = out;
+        // Keep it in the browser only once that day's rate is final (published after 4:30 p.m. ET).
+        if (out.date === dateStr || dateStr < ymd(new Date(Date.now() - 4 * 86400000))) {
+          try { localStorage.setItem(`jcw_fx_${key}`, JSON.stringify(out)); } catch { /* ignore */ }
+        }
+        return out;
+      }
+      function fxOn() { return !document.getElementById('entryFxBlock').classList.contains('hidden'); }
+      function setFxVisibility(on) {
+        ['entryFxBlock', 'expFxBlock'].forEach((id) => document.getElementById(id).classList.toggle('hidden', !on));
+        if (!on) {
+          document.getElementById('entryCurrency').value = 'CAD';
+          document.getElementById('expCurrency').value = 'CAD';
+          document.getElementById('entryCountry').value = 'CA';
+        }
+        updateFxPreview('entry');
+        updateFxPreview('exp');
+      }
+      async function updateFxPreview(prefix) {
+        const isIncome = prefix === 'entry';
+        const cur = document.getElementById(`${prefix}Currency`).value || 'CAD';
+        document.getElementById(`${prefix}AmountLabel`).textContent = isIncome ? `Gross Amount (${cur})` : `Full price paid (${cur})`;
+        if (isIncome) document.getElementById('entryTaxCurLabel').textContent = `(${cur})`;
+        const out = document.getElementById(`${prefix}FxPreview`);
+        if (!fxOn() || cur === 'CAD') { out.textContent = isIncome ? 'Pick the currency you were paid in and where you did the work.' : ''; return; }
+        const amt = parseFloat(document.getElementById(isIncome ? 'entryAmount' : 'expAmount').value);
+        const override = parseFloat(document.getElementById(`${prefix}CadOverride`).value);
+        const dateStr = document.getElementById(isIncome ? 'entryDate' : 'expDate').value;
+        if (override > 0) { out.textContent = `Using your CAD amount: ${fmt(override)}.`; return; }
+        if (!(amt > 0) || !dateStr) { out.textContent = 'Converted to CAD at the Bank of Canada rate for the date.'; return; }
+        const token = (fxPreviewTokens[prefix] || 0) + 1;
+        fxPreviewTokens[prefix] = token;
+        out.textContent = 'Getting the Bank of Canada rate…';
+        try {
+          const { rate, date } = await getFxRate(cur, dateStr);
+          if (fxPreviewTokens[prefix] !== token) return;
+          out.textContent = `≈ ${fmt(amt * rate)} CAD at the Bank of Canada rate of ${rate} (${date}).`;
+        } catch {
+          if (fxPreviewTokens[prefix] !== token) return;
+          out.textContent = "Couldn't reach the Bank of Canada for this date. Enter the CAD amount from your statement instead.";
+        }
+      }
+      // Converts a form amount to CAD. Returns { cad, rate } or throws with a message for the user.
+      async function toCad(prefix, amount, dateStr) {
+        const cur = fxOn() ? document.getElementById(`${prefix}Currency`).value : 'CAD';
+        if (cur === 'CAD') return { cur, cad: amount, rate: 1 };
+        if (!(amount > 0)) throw new Error('Enter an amount greater than zero.');
+        const override = parseFloat(document.getElementById(`${prefix}CadOverride`).value);
+        if (override > 0) return { cur, cad: round2(override), rate: override / amount };
+        try {
+          const { rate } = await getFxRate(cur, dateStr);
+          return { cur, cad: round2(amount * rate), rate };
+        } catch {
+          throw new Error(`Couldn't get the Bank of Canada ${cur} rate for ${dateStr}. Enter the CAD amount from your bank or card statement instead.`);
+        }
+      }
+
+      // Foreign income for a year: totals, foreign tax, and the Canada–US treaty check.
+      function foreignSummary(year, grossSE, netSE) {
+        let incomeCad = 0, taxCad = 0, usIncomeCad = 0, usTaxCad = 0, usGrossUsd = 0, usUnknown = false, otherTaxCad = 0;
+        entries.forEach((e) => {
+          if (parseInt((e.entry_date || '').slice(0, 4), 10) !== year) return;
+          if (!e.country || e.country === 'CA') return;
+          const g = parseFloat(e.gross_amount) || 0, t = parseFloat(e.foreign_tax_cad) || 0;
+          incomeCad += g; taxCad += t;
+          if (e.country === 'US') {
+            usIncomeCad += g; usTaxCad += t;
+            if (e.currency === 'USD' && e.original_amount !== null && e.original_amount !== undefined) usGrossUsd += parseFloat(e.original_amount) || 0;
+            else usUnknown = true;
+          } else otherTaxCad += t;
+        });
+        // Article XVI: a Canadian performer's US income isn't taxable in the US if US gross is US$15,000 or less,
+        // so tax withheld is refundable from the IRS and doesn't qualify for the Canadian credit (Folio S5-F2-C1, 1.35).
+        const usUnderTreaty = usIncomeCad > 0 && !usUnknown && usGrossUsd <= 15000;
+        const eligibleTaxCad = otherTaxCad + (usUnderTreaty ? 0 : usTaxCad);
+        const ratio = grossSE > 0 ? Math.max(0, netSE) / grossSE : 0;
+        return { incomeCad, taxCad, usIncomeCad, usTaxCad, usGrossUsd, usUnknown, usUnderTreaty, eligibleTaxCad, netForeign: incomeCad * ratio };
+      }
+
       function updateAuthUI() {
         const badge = document.getElementById('syncBadge');
         const dot = document.getElementById('syncDot');
@@ -1420,10 +2179,45 @@
         document.getElementById('closeNoticeBtn').addEventListener('click', hideNotice);
         document.getElementById('closeErrorBtn').addEventListener('click', hideError);
 
-        document.getElementById('taxYearSelect').addEventListener('change', render);
+        document.getElementById('taxYearSelect').addEventListener('change', () => {
+          // Each tax year has its own profile; use that year's province if it was answered.
+          const a = surveyAnswers[document.getElementById('taxYearSelect').value];
+          const ps = document.getElementById('provinceSelect');
+          if (a && a.province && SURVEY_PROVINCES.includes(a.province) && ps.value !== a.province) ps.value = a.province;
+          render();
+        });
+        document.getElementById('profileEditBtn').addEventListener('click', openSurvey);
+        document.getElementById('surveyCloseBtn').addEventListener('click', closeSurvey);
+        document.getElementById('surveyNextBtn').addEventListener('click', surveyNext);
+        document.getElementById('surveyBackBtn').addEventListener('click', surveyBack);
+        document.getElementById('surveyModal').addEventListener('click', (e) => { if (e.target.id === 'surveyModal') closeSurvey(); });
+        const surveyBody = document.getElementById('surveyBody');
+        surveyBody.addEventListener('change', (e) => {
+          readSurveyField(e.target);
+          if (e.target.type === 'radio' || e.target.type === 'checkbox') renderSurveyStep();
+        });
+        surveyBody.addEventListener('input', (e) => { if (e.target.type === 'number' || e.target.type === 'date') readSurveyField(e.target); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && surveyDraft) closeSurvey(); });
+        ['entryCurrency', 'expCurrency'].forEach((id) => {
+          const sel = document.getElementById(id);
+          FX_CURRENCIES.forEach((c) => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+        });
+        const countrySel = document.getElementById('entryCountry');
+        COUNTRIES.forEach(([code, name]) => { const o = document.createElement('option'); o.value = code; o.textContent = name; countrySel.appendChild(o); });
+        ['entryCurrency', 'entryAmount', 'entryDate', 'entryCadOverride'].forEach((id) => document.getElementById(id).addEventListener('input', () => updateFxPreview('entry')));
+        ['expCurrency', 'expAmount', 'expDate', 'expCadOverride'].forEach((id) => document.getElementById(id).addEventListener('input', () => updateFxPreview('exp')));
+        // Getting paid in US dollars usually means US work: suggest the country (it can be changed).
+        document.getElementById('entryCurrency').addEventListener('change', (e) => {
+          if (e.target.value === 'USD' && countrySel.value === 'CA') countrySel.value = 'US';
+        });
         document.getElementById('provinceSelect').addEventListener('change', async () => {
           const province = document.getElementById('provinceSelect').value;
           localStorage.setItem(PROV_KEY, province);
+          const yearKey = document.getElementById('taxYearSelect').value;
+          if (surveyAnswers[yearKey] && surveyAnswers[yearKey].province !== province) {
+            surveyAnswers[yearKey].province = province;
+            saveSurvey();
+          }
           if (sb && currentUser) {
             const { error } = await sb.from('tax_profiles').upsert({ user_id: currentUser.id, province });
             if (error) showError(`Profile save failed: ${error.message}`);

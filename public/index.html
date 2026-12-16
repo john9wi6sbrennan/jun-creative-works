@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jun Creative Works — Canadian Freelancer Tax & $30k GST Tracker</title>
+  <title>Tapeline — Canadian Freelancer Tax & $30k GST Tracker</title>
   <script>
     if (localStorage.getItem('jcw_theme') === 'light') {
       document.documentElement.classList.remove('dark');
@@ -22,14 +22,12 @@
         },
         colors: {
           slate: { 50:'#F3F6F8',100:'#E8EDF1',200:'#D5DDE4',300:'#B7C3CD',400:'#8797A5',500:'#5F7080',600:'#475766',700:'#33414E',800:'#1E2A35',900:'#121D27',950:'#0B141C' },
-          emerald: { 50:'#FFF9DB',100:'#FFF1AA',200:'#FDE57A',300:'#FBD94A',400:'#F8CF2C',500:'#F5C518',600:'#D9A90B',700:'#8A6A06',800:'#6B5206',900:'#4F3D07',950:'#2E2304' }
+          emerald: { 50:'#FFF9DB',100:'#FFF1AA',200:'#FDE57A',300:'#FBD94A',400:'#F8CF2C',500:'#F5C518',600:'#D9A90B',700:'#8A6A06',800:'#6B5206',900:'#4F3D07',950:'#2E2304' },
+          blue: { 300:'#A9CBFF',400:'#7CB7FF',500:'#5B9BF5',600:'#3F7FDB',700:'#2F63B0' }
         }
       } }
     };
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     h1, h2, h3 { font-family: 'Bricolage Grotesque', 'Figtree', ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; }
     :focus-visible { outline: 3px solid #121D27; outline-offset: 2px; }
@@ -38,108 +36,247 @@
     .linkrow:hover, .linkrow:focus-visible { background-size: 100% 2px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="jcw-modern">
+    :root { --ease-out: cubic-bezier(.23,1,.32,1); --font-display: 'Bricolage Grotesque','Figtree',ui-sans-serif,system-ui,sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
+    :focus-visible { outline: 3px solid #121D27; outline-offset: 2px; }
+    .dark :focus-visible { outline-color: #F5C518; }
+    /* backdrop: ruler grid + warm glow, then grain */
+    body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+      background:
+        radial-gradient(52rem 30rem at 82% -6%, rgba(245,197,24,.20), transparent 62%),
+        linear-gradient(to right, rgba(15,23,42,.055) 1px, transparent 1px) 0 0/56px 56px,
+        linear-gradient(to bottom, rgba(15,23,42,.055) 1px, transparent 1px) 0 0/56px 56px;
+      -webkit-mask-image: linear-gradient(to bottom,#000 0,#000 50%,transparent 100%); mask-image: linear-gradient(to bottom,#000 0,#000 50%,transparent 100%); }
+    .dark body::before { background:
+        radial-gradient(52rem 30rem at 82% -6%, rgba(245,197,24,.15), transparent 62%),
+        linear-gradient(to right, rgba(148,163,184,.075) 1px, transparent 1px) 0 0/56px 56px,
+        linear-gradient(to bottom, rgba(148,163,184,.075) 1px, transparent 1px) 0 0/56px 56px; }
+    body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05; mix-blend-mode:multiply; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .dark body::after { opacity:.07; mix-blend-mode:overlay; }
+    /* nav */
+    .nav-pill { background:rgba(255,255,255,.72); border:1px solid rgba(15,23,42,.08); box-shadow:0 10px 30px -14px rgba(15,23,42,.3); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); }
+    .dark .nav-pill { background:rgba(18,29,39,.62); border-color:rgba(255,255,255,.08); box-shadow:0 14px 40px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05); }
+    .nav-bar { background:rgba(255,255,255,.78); border-color:rgba(15,23,42,.08); -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4); }
+    .dark .nav-bar { background:rgba(11,20,28,.72); border-color:rgba(255,255,255,.07); }
+    .nav-link { display:inline-flex; align-items:center; border-radius:9999px; padding:.45rem .85rem; color:#475766; transition:background-color .15s ease, color .15s ease; }
+    .nav-link:hover { background:rgba(15,23,42,.06); color:#121D27; }
+    .dark .nav-link { color:#B7C3CD; } .dark .nav-link:hover { background:rgba(255,255,255,.08); color:#fff; }
+    /* buttons */
+    .btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; background:#F5C518; color:#0B141C; font-weight:700; padding:.55rem 1.05rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px -8px rgba(245,197,24,.7); transition:transform .16s var(--ease-out), background-color .16s ease, box-shadow .2s ease; }
+    .btn-primary:hover { background:#F8CF2C; transform:translateY(-1px); }
+    .btn-primary:active { transform:scale(.97); }
+    .btn-primary svg { transition:transform .2s var(--ease-out); } .btn-primary:hover svg { transform:translateX(2px); }
+    .btn-ghost { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; border:1px solid rgba(15,23,42,.14); padding:.7rem 1.25rem; font-weight:600; color:#121D27; transition:transform .16s var(--ease-out), background-color .16s ease, border-color .16s ease; }
+    .btn-ghost:hover { background:rgba(15,23,42,.05); border-color:rgba(15,23,42,.28); }
+    .btn-ghost:active { transform:scale(.97); }
+    .dark .btn-ghost { border-color:rgba(255,255,255,.16); color:#fff; } .dark .btn-ghost:hover { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.3); }
+    /* cards */
+    .card { border-radius:1.25rem; border:1px solid rgba(15,23,42,.08); background:rgba(255,255,255,.82); box-shadow:0 1px 2px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.3); transition:transform .22s var(--ease-out), border-color .2s ease, box-shadow .25s ease; }
+    .dark .card { background:linear-gradient(180deg, rgba(30,42,53,.6), rgba(18,29,39,.6)); border-color:rgba(255,255,255,.08); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 24px 48px -28px rgba(0,0,0,.85); }
+    a.card:hover { transform:translateY(-2px); border-color:rgba(217,169,11,.6); }
+    .dark a.card:hover { border-color:rgba(245,197,24,.45); }
+    a.card:active { transform:translateY(0) scale(.995); }
+    .arrow { transition:transform .2s var(--ease-out); } a:hover > .arrow, a:hover .arrow { transform:translate(2px,-2px); }
+    .linkrow { background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat; background-position:0 100%; background-size:0 2px; transition:background-size .25s var(--ease-out); }
+    .linkrow:hover, .linkrow:focus-visible { background-size:100% 2px; }
+    .chip { display:inline-flex; align-items:center; border-radius:9999px; border:1px solid rgba(15,23,42,.1); background:rgba(15,23,42,.04); padding:.25rem .7rem; font-size:.78rem; font-weight:600; color:#33414E; }
+    .dark .chip { border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#D5DDE4; }
+    .tick-rule { background-image:repeating-linear-gradient(to right,currentColor 0 1px,transparent 1px 10px); height:8px; opacity:.35; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+    .rise { animation:rise .75s var(--ease-out) both; animation-delay:var(--d,0s); }
+    /* light-mode contrast for yellow-as-text */
+    html:not(.dark) .text-emerald-600 { color:#8A6A06; }
+    html:not(.dark) .text-emerald-500 { color:#8A6A06; }
+    /* app polish */
+    [data-page="tracker"] main .rounded-2xl { border-radius:1.25rem; }
+    [data-page="tracker"] main .rounded-2xl.border { box-shadow:0 1px 2px rgba(15,23,42,.04), 0 16px 36px -26px rgba(15,23,42,.3); }
+    .dark [data-page="tracker"] main .rounded-2xl.border { box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 22px 44px -30px rgba(0,0,0,.9); }
+    [data-page="tracker"] main { font-variant-numeric:tabular-nums; }
+    [data-page="tracker"] main p[id^="kpi"].text-2xl { font-family:var(--font-display); font-weight:800; letter-spacing:-0.03em; font-size:1.75rem; }
+    [data-page="tracker"] button, [data-page="tracker"] select, [data-page="tracker"] input { transition:background-color .15s ease, border-color .15s ease, transform .15s var(--ease-out); }
+    [data-page="tracker"] button:active { transform:scale(.98); }
+    [data-page="tracker"] tbody tr { transition:background-color .15s ease; } [data-page="tracker"] tbody tr:hover { background:rgba(148,163,184,.08); }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+  </style>
 </head>
+
 <body class="bg-slate-50 text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
 
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/90 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90">
-    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="/" class="flex items-center gap-2.5 font-display text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
-        <span class="flex h-8 w-8 items-end overflow-hidden rounded-md bg-emerald-500 px-1 pb-1" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-full w-full text-slate-950"><path d="M2 22V12M6 22V16M10 22V12M14 22V16M18 22V12M22 22V16" stroke="currentColor" stroke-width="2" fill="none"/></svg></span>
-        <span>Jun Creative Works</span>
+<header class="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+    <div class="nav-pill mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full py-2 pl-3 pr-2 sm:pl-4">
+      <a href="/" class="flex items-center gap-2.5 font-display text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white">
+        <span class="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-emerald-500 shadow-[inset_0_1px_0_rgba(255,255,255,.45)]" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V7M9.5 19v-6M14 19V7M18.5 19v-6"/></svg></span>
+        <span>Tapeline</span>
       </a>
-      <nav class="flex items-center gap-4 text-sm font-medium text-slate-600 dark:text-slate-300">
-        <a href="/#free-tools" class="hidden hover:text-slate-900 dark:hover:text-white sm:inline">Free tools</a>
-        <a href="/pricing" class="hidden hover:text-slate-900 dark:hover:text-white sm:inline">Pricing</a>
-        <button type="button" id="themeToggleBtn" class="rounded-lg border border-slate-300 bg-transparent px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
-          ☀️ Light
-        </button>
-        <a href="/tracker" class="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white transition hover:bg-slate-700 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Launch tracker</a>
+      <nav class="flex items-center gap-1 text-sm font-semibold">
+        <a href="/#free-tools" class="nav-link hidden sm:inline-flex">Free tools</a>
+        <a href="/pricing" class="nav-link hidden sm:inline-flex">Pricing</a>
+        <button type="button" id="themeToggleBtn" class="nav-link text-xs font-semibold" aria-label="Switch colour theme">☀️ Light</button>
+        <a href="/tracker" class="btn-primary ml-1 text-sm">Launch tracker</a>
       </nav>
     </div>
   </header>
 
-  <section class="mx-auto flex min-h-[calc(100svh-61px)] max-w-6xl flex-col justify-center px-4 py-12 sm:px-6">
-    <h1 class="max-w-3xl text-5xl font-extrabold leading-[1.02] text-slate-900 dark:text-white sm:text-7xl">Know the day you cross $30,000.</h1>
-    <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 dark:text-slate-300">A free tracker for Canadian freelancers, musicians and contractors. Log your sales as they come in and see how much room is left before you have to register for GST/HST.</p>
-    <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a href="/tracker" class="rounded-lg bg-slate-900 px-6 py-3 text-base font-semibold text-white transition hover:bg-slate-700 active:translate-y-px dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Open the free tracker</a>
-      <a href="/gst-threshold-calculator" class="linkrow text-base font-semibold text-slate-900 dark:text-white">Or check your status without signing up</a>
+  <main>
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:pb-28 lg:pt-20">
+    <div class="lg:col-span-5">
+      <h1 class="rise text-[2.75rem] font-extrabold leading-[1.02] text-slate-900 dark:text-white sm:text-6xl" style="--d:.05s">Know the day you cross $30,000.</h1>
+      <p class="rise mt-6 max-w-md text-lg leading-relaxed text-slate-600 dark:text-slate-300" style="--d:.15s">A free tracker for Canadian freelancers, musicians and contractors. Log your sales as they come in and see how much room is left before you have to register for GST/HST.</p>
+      <div class="rise mt-8 flex flex-wrap items-center gap-3" style="--d:.25s">
+        <a href="/tracker" class="btn-primary px-6 py-3 text-base">Open the free tracker <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+        <a href="/gst-threshold-calculator" class="btn-ghost text-sm">Try the calculator</a>
+      </div>
+      <div class="rise mt-8 flex flex-wrap gap-2" style="--d:.35s">
+        <span class="chip">Single-quarter and rolling four-quarter tests</span>
+        <span class="chip">All provinces and territories except Quebec</span>
+      </div>
     </div>
 
-    <div class="mt-14 rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 sm:p-7">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <label for="gaugeRange" class="text-sm font-semibold text-slate-900 dark:text-white">Your taxable sales over the last four quarters</label>
-        <output id="gaugeVal" for="gaugeRange" class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">$18,500</output>
-      </div>
-      <div id="track" class="relative mt-8 h-24" style="container-type:inline-size">
-        <div class="absolute inset-x-0 top-6 h-12 rounded-sm bg-slate-200 dark:bg-slate-800"></div>
-        <div id="tape" class="absolute left-0 top-6 h-12 overflow-hidden rounded-sm bg-emerald-500" style="width:0%;transition:width 1.1s cubic-bezier(.2,.8,.2,1)">
-          <div class="absolute left-0 top-0 h-full" style="width:100cqw;background-image:repeating-linear-gradient(to right,rgba(11,20,28,.7) 0 1px,transparent 1px 2.5%),repeating-linear-gradient(to right,rgba(11,20,28,.8) 0 2px,transparent 2px 12.5%);background-size:100% 10px,100% 20px;background-repeat:no-repeat;background-position:0 100%,0 100%"></div>
-          <div id="over" class="absolute top-0 h-full bg-red-600" style="left:75cqw;width:0;mix-blend-mode:multiply"></div>
+    <div class="rise lg:col-span-7" style="--d:.2s">
+      <div class="card overflow-hidden">
+        <div class="flex items-center justify-between border-b border-slate-200/80 px-4 py-3 dark:border-white/10">
+          <div class="flex items-center gap-1.5" aria-hidden="true"><i class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></i><i class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></i><i class="h-2.5 w-2.5 rounded-full bg-slate-300 dark:bg-slate-700"></i></div>
+          <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sample data</span>
         </div>
-        <div class="absolute top-0 h-24 w-0.5 bg-red-600" style="left:75%"></div>
-        <span class="absolute top-0 -translate-x-full whitespace-nowrap pr-2 text-xs font-bold text-red-700 dark:text-red-400" style="left:75%">$30,000 limit</span>
-        <span class="absolute bottom-0 left-0 text-xs font-medium text-slate-500 dark:text-slate-400">$0</span>
-        <span class="absolute bottom-0 -translate-x-1/2 text-xs font-medium text-slate-500 dark:text-slate-400" style="left:25%">$10,000</span>
-        <span class="absolute bottom-0 -translate-x-1/2 text-xs font-medium text-slate-500 dark:text-slate-400" style="left:50%">$20,000</span>
-        <span class="absolute bottom-0 right-0 text-xs font-medium text-slate-500 dark:text-slate-400">$40,000</span>
+        <div class="p-5 sm:p-7">
+          <label for="gaugeRange" class="text-sm font-semibold text-slate-900 dark:text-white">Your taxable sales over the last four quarters</label>
+          <div class="mt-4 grid grid-cols-3 gap-3">
+            <div class="rounded-xl bg-slate-900/[.04] p-3 dark:bg-white/[.05]">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Four-quarter total</p>
+              <output id="gaugeVal" for="gaugeRange" class="mt-1 block font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-2xl">$18,500</output>
+            </div>
+            <div class="rounded-xl bg-slate-900/[.04] p-3 dark:bg-white/[.05]">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Room left</p>
+              <p id="kRoom" class="mt-1 font-display text-xl font-extrabold tabular-nums text-slate-900 dark:text-white sm:text-2xl">$11,500</p>
+            </div>
+            <div class="rounded-xl bg-slate-900/[.04] p-3 dark:bg-white/[.05]">
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status</p>
+              <p id="kStatus" class="mt-1.5 inline-block rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-slate-950">Small supplier</p>
+            </div>
+          </div>
+
+          <div id="track" class="relative mt-8 h-24" style="container-type:inline-size">
+            <div class="absolute inset-x-0 top-6 h-12 rounded-md bg-slate-200 dark:bg-slate-800"></div>
+            <div id="tape" class="absolute left-0 top-6 h-12 overflow-hidden rounded-md bg-emerald-500" style="width:0%;transition:width 1.1s cubic-bezier(.23,1,.32,1)">
+              <div class="absolute left-0 top-0 h-full" style="width:100cqw;background-image:repeating-linear-gradient(to right,rgba(11,20,28,.75) 0 1px,transparent 1px 2.5%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 38%,transparent 38%);mask-image:linear-gradient(to bottom,#000 0,#000 38%,transparent 38%)"></div>
+              <div class="absolute left-0 top-0 h-full" style="width:100cqw;background-image:repeating-linear-gradient(to right,rgba(11,20,28,.9) 0 2px,transparent 2px 10%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 62%);mask-image:linear-gradient(to bottom,#000 0,#000 62%,transparent 62%)"></div>
+              <div id="over" class="absolute top-0 h-full bg-red-600" style="left:75cqw;width:0;mix-blend-mode:multiply"></div>
+            </div>
+            <div class="absolute top-0 h-24 w-0.5 bg-red-600" style="left:75%"></div>
+            <span class="absolute top-0 -translate-x-full whitespace-nowrap pr-2 text-xs font-bold text-red-700 dark:text-red-400" style="left:75%">$30,000 limit</span>
+            <span class="absolute bottom-0 left-0 text-xs font-medium text-slate-500 dark:text-slate-400">$0</span>
+            <span class="absolute bottom-0 -translate-x-1/2 text-xs font-medium text-slate-500 dark:text-slate-400" style="left:25%">$10,000</span>
+            <span class="absolute bottom-0 -translate-x-1/2 text-xs font-medium text-slate-500 dark:text-slate-400" style="left:50%">$20,000</span>
+            <span class="absolute bottom-0 right-0 text-xs font-medium text-slate-500 dark:text-slate-400">$40,000</span>
+          </div>
+          <input id="gaugeRange" type="range" min="0" max="40000" step="500" value="18500" class="mt-4 w-full accent-slate-900 dark:accent-yellow-400">
+          <p id="gaugeMsg" class="mt-3 text-base font-semibold text-slate-900 dark:text-white" aria-live="polite"></p>
+          <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">An example using a rolling four-quarter total. The single-quarter test and your own dates are in the <a href="/gst-threshold-calculator" class="font-medium text-slate-900 underline dark:text-slate-200">calculator</a>.</p>
+
+          <div class="mt-6 border-t border-slate-200/80 pt-4 dark:border-white/10">
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Sample entries</p>
+            <ul class="mt-2 divide-y divide-slate-200/80 text-sm dark:divide-white/10">
+              <li class="flex items-center justify-between gap-3 py-2"><span class="flex min-w-0 items-center gap-3"><span class="chip flex-none">Gig</span><span class="truncate text-slate-700 dark:text-slate-300">Holiday market set</span></span><span class="font-semibold tabular-nums text-slate-900 dark:text-white">$650</span></li>
+              <li class="flex items-center justify-between gap-3 py-2"><span class="flex min-w-0 items-center gap-3"><span class="chip flex-none">e-Transfer</span><span class="truncate text-slate-700 dark:text-slate-300">Corporate event</span></span><span class="font-semibold tabular-nums text-slate-900 dark:text-white">$1,200</span></li>
+              <li class="flex items-center justify-between gap-3 py-2"><span class="flex min-w-0 items-center gap-3"><span class="chip flex-none">Stripe</span><span class="truncate text-slate-700 dark:text-slate-300">Wedding deposit</span></span><span class="font-semibold tabular-nums text-slate-900 dark:text-white">$900</span></li>
+            </ul>
+          </div>
+        </div>
       </div>
-      <input id="gaugeRange" type="range" min="0" max="40000" step="500" value="18500" class="mt-4 w-full accent-slate-900 dark:accent-yellow-400">
-      <p id="gaugeMsg" class="mt-3 text-base font-semibold text-slate-900 dark:text-white" aria-live="polite"></p>
-      <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">An example using a rolling four-quarter total. The single-quarter test and your own dates are in the <a href="/gst-threshold-calculator" class="font-medium text-slate-900 underline dark:text-slate-200">calculator</a>.</p>
     </div>
   </section>
 
-  <section id="features" class="border-t border-slate-200 py-20 dark:border-slate-800">
+  <section id="features" class="scroll-mt-24 py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 class="max-w-2xl text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">What it watches, so you don't have to.</h2>
-      <dl class="mt-12 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-        <div class="grid gap-2 py-7 md:grid-cols-12 md:gap-8">
-          <dt class="font-display text-xl font-extrabold text-slate-900 dark:text-white md:col-span-4">The $30,000 limit</dt>
-          <dd class="max-w-xl text-slate-600 dark:text-slate-300 md:col-span-8">Tracks both the single-calendar-quarter and the rolling four-quarter $30,000 taxable supply limits as you log sales.</dd>
+      <h2 class="max-w-2xl text-3xl font-extrabold text-slate-900 dark:text-white sm:text-5xl">What it watches, so you don't have to.</h2>
+      <div class="mt-12 grid gap-4 md:grid-cols-6">
+
+        <div class="card p-6 sm:p-8 md:col-span-4">
+          <h3 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">The $30,000 limit</h3>
+          <p class="mt-2 max-w-md text-slate-600 dark:text-slate-300">Tracks both the single-calendar-quarter and the rolling four-quarter $30,000 taxable supply limits as you log sales.</p>
+          <div class="mt-8 space-y-5" aria-label="Example of two progress bars">
+            <div>
+              <div class="flex justify-between text-xs font-semibold"><span class="text-slate-600 dark:text-slate-400">Current calendar quarter</span><span class="text-slate-900 dark:text-slate-100">$7,400 / $30,000</span></div>
+              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div class="h-full rounded-full bg-blue-500" style="width:25%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold"><span class="text-slate-600 dark:text-slate-400">Last four consecutive quarters</span><span class="text-slate-900 dark:text-slate-100">$18,500 / $30,000</span></div>
+              <div class="mt-2 h-3 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"><div class="h-full rounded-full bg-emerald-500" style="width:62%"></div></div>
+            </div>
+          </div>
+          <p class="mt-5 text-xs text-slate-500 dark:text-slate-400">Example figures.</p>
         </div>
-        <div class="grid gap-2 py-7 md:grid-cols-12 md:gap-8">
-          <dt class="font-display text-xl font-extrabold text-slate-900 dark:text-white md:col-span-4">Your set-asides</dt>
-          <dd class="max-w-xl text-slate-600 dark:text-slate-300 md:col-span-8">Estimates federal tax, provincial tax and self-employed CPP/CPP2 separately, using each tax year's official rates.</dd>
+
+        <div class="card p-6 sm:p-8 md:col-span-2">
+          <h3 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Your set-asides</h3>
+          <p class="mt-2 text-slate-600 dark:text-slate-300">Estimates federal tax, provincial tax and self-employed CPP/CPP2 separately, using each tax year's official rates.</p>
+          <div class="mt-8 flex h-3 overflow-hidden rounded-full" aria-hidden="true"><span class="bg-emerald-500" style="width:44%"></span><span class="bg-blue-500" style="width:32%"></span><span class="bg-slate-400 dark:bg-slate-500" style="width:24%"></span></div>
+          <ul class="mt-4 space-y-1.5 text-sm font-medium text-slate-700 dark:text-slate-300">
+            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-emerald-500"></i>Federal tax</li>
+            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-blue-500"></i>Provincial tax</li>
+            <li class="flex items-center gap-2"><i class="h-2.5 w-2.5 rounded-full bg-slate-400 dark:bg-slate-500"></i>CPP / CPP2</li>
+          </ul>
         </div>
-        <div class="grid gap-2 py-7 md:grid-cols-12 md:gap-8">
-          <dt class="font-display text-xl font-extrabold text-slate-900 dark:text-white md:col-span-4">The ledger</dt>
-          <dd class="max-w-xl text-slate-600 dark:text-slate-300 md:col-span-8">Log gigs, e-Transfers, Stripe payouts, cash and business expenses in seconds. With Pro, export a T2125-ready PDF, spreadsheet or Google Sheet.</dd>
+
+        <div class="card p-6 sm:p-8 md:col-span-3">
+          <h3 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">The ledger</h3>
+          <p class="mt-2 text-slate-600 dark:text-slate-300">Log gigs, e-Transfers, Stripe payouts, cash and business expenses in seconds.</p>
+          <div class="mt-6 flex flex-wrap gap-2"><span class="chip">Gigs</span><span class="chip">e-Transfers</span><span class="chip">Stripe payouts</span><span class="chip">Cash</span><span class="chip">Business expenses</span></div>
         </div>
-      </dl>
+
+        <div class="card p-6 sm:p-8 md:col-span-3">
+          <h3 class="font-display text-2xl font-extrabold text-slate-900 dark:text-white">Exports, with Pro</h3>
+          <p class="mt-2 text-slate-600 dark:text-slate-300">Export a T2125-ready PDF, spreadsheet or Google Sheet.</p>
+          <div class="mt-6 flex flex-wrap gap-2"><span class="chip">PDF</span><span class="chip">Spreadsheet</span><span class="chip">Google Sheet</span></div>
+        </div>
+      </div>
       <p class="mt-6 text-sm text-slate-500 dark:text-slate-400">Built for current CRA rules. Available in all provinces and territories except Quebec.</p>
     </div>
   </section>
 
-  <section id="free-tools" class="border-t border-slate-200 py-20 dark:border-slate-800">
+  <section id="free-tools" class="scroll-mt-24 py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      <h2 class="max-w-2xl text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">Free tools, no sign-up.</h2>
-      <ul class="mt-10 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-800 dark:border-slate-800">
-        <li><a href="/gst-threshold-calculator" class="group block py-6"><span class="linkrow font-display text-2xl font-extrabold text-slate-900 dark:text-white">GST/HST $30,000 threshold calculator</span><span class="mt-1 block text-slate-600 dark:text-slate-300">Check whether you are still a small supplier.</span></a></li>
-        <li><a href="/do-i-need-a-gst-number-freelancer-canada" class="group block py-6"><span class="linkrow font-display text-2xl font-extrabold text-slate-900 dark:text-white">Do I need a GST/HST number?</span><span class="mt-1 block text-slate-600 dark:text-slate-300">A plain-English guide to the small supplier rule.</span></a></li>
-        <li><a href="/self-employed-cpp-calculator-2026" class="group block py-6"><span class="linkrow font-display text-2xl font-extrabold text-slate-900 dark:text-white">2026 self-employed CPP calculator</span><span class="mt-1 block text-slate-600 dark:text-slate-300">Estimate your CPP and CPP2 contributions.</span></a></li>
-      </ul>
+      <h2 class="max-w-2xl text-3xl font-extrabold text-slate-900 dark:text-white sm:text-5xl">Free tools, no sign-up.</h2>
+      <div class="mt-12 grid gap-4 md:grid-cols-3">
+        <a href="/gst-threshold-calculator" class="card group flex flex-col p-6 sm:p-7">
+          <span class="arrow ml-auto text-slate-400 dark:text-slate-500"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></span>
+          <span class="mt-6 font-display text-2xl font-extrabold leading-tight text-slate-900 dark:text-white">GST/HST $30,000 threshold calculator</span>
+          <span class="mt-2 text-slate-600 dark:text-slate-300">Check whether you are still a small supplier.</span>
+        </a>
+        <a href="/do-i-need-a-gst-number-freelancer-canada" class="card group flex flex-col p-6 sm:p-7">
+          <span class="arrow ml-auto text-slate-400 dark:text-slate-500"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></span>
+          <span class="mt-6 font-display text-2xl font-extrabold leading-tight text-slate-900 dark:text-white">Do I need a GST/HST number?</span>
+          <span class="mt-2 text-slate-600 dark:text-slate-300">A plain-English guide to the small supplier rule.</span>
+        </a>
+        <a href="/self-employed-cpp-calculator-2026" class="card group flex flex-col p-6 sm:p-7">
+          <span class="arrow ml-auto text-slate-400 dark:text-slate-500"><svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7 6h7v7"/></svg></span>
+          <span class="mt-6 font-display text-2xl font-extrabold leading-tight text-slate-900 dark:text-white">2026 self-employed CPP calculator</span>
+          <span class="mt-2 text-slate-600 dark:text-slate-300">Estimate your CPP and CPP2 contributions.</span>
+        </a>
+      </div>
     </div>
   </section>
 
-  <script>
-    (function () {
-      var r = document.getElementById('gaugeRange'), tape = document.getElementById('tape'), over = document.getElementById('over'),
-          val = document.getElementById('gaugeVal'), msg = document.getElementById('gaugeMsg'), LIMIT = 30000, MAX = 40000;
-      var fmt = function (n) { return '$' + Math.round(n).toLocaleString('en-CA'); };
-      function paint(v) {
-        tape.style.width = (v / MAX * 100) + '%';
-        var o = Math.max(0, v - LIMIT);
-        over.style.width = (o / MAX * 100) + 'cqw';
-        val.textContent = fmt(v);
-        msg.textContent = v > LIMIT
-          ? 'Over the $30,000 limit by ' + fmt(v - LIMIT) + '. A small supplier who passes it has to register for GST/HST.'
-          : (v === LIMIT ? 'Exactly at $30,000. Still a small supplier, with no room left.' : fmt(LIMIT - v) + ' of room left before the $30,000 limit.');
-      }
-      r.addEventListener('input', function () { tape.style.transition = 'width .12s linear'; paint(+r.value); });
-      requestAnimationFrame(function () { requestAnimationFrame(function () { paint(+r.value); }); });
-    })();
-  </script>
+  <section class="pb-20 pt-4 sm:pb-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="card relative overflow-hidden p-8 sm:p-12">
+        <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" aria-hidden="true"></div>
+        <h2 class="relative max-w-xl text-3xl font-extrabold text-slate-900 dark:text-white sm:text-5xl">Start with the free plan.</h2>
+        <p class="relative mt-4 max-w-lg text-lg text-slate-600 dark:text-slate-300">Up to 50 income entries a year, free. Pro is unlimited, with PDF, spreadsheet and Google Sheets export.</p>
+        <div class="relative mt-8 flex flex-wrap items-center gap-3">
+          <a href="/tracker" class="btn-primary px-6 py-3 text-base">Open the free tracker <svg class="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg></a>
+          <a href="/pricing" class="btn-ghost text-sm">See pricing</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
 
   <footer id="policies" class="border-t border-slate-200 bg-slate-50 py-14 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
@@ -165,7 +302,7 @@
         </div>
       </div>
       <div class="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 dark:border-slate-800 sm:flex-row">
-        <p>© 2026 Jun Creative Works · Calgary, Alberta, Canada.</p>
+        <p>© 2026 Tapeline, operated by Seyoung Chun, operating as Jun Creative Works · Calgary, Alberta, Canada.</p>
         <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-medium text-slate-600 dark:text-slate-300">
           <a href="/pricing" class="hover:text-slate-900 dark:hover:text-white">Pricing</a>
           <a href="/contact" class="hover:text-slate-900 dark:hover:text-white">Contact</a>
@@ -177,6 +314,30 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      var r = document.getElementById('gaugeRange'), tape = document.getElementById('tape'), over = document.getElementById('over'),
+          val = document.getElementById('gaugeVal'), msg = document.getElementById('gaugeMsg'), room = document.getElementById('kRoom'),
+          stat = document.getElementById('kStatus'), LIMIT = 30000, MAX = 40000;
+      var fmt = function (n) { return '$' + Math.round(n).toLocaleString('en-CA'); };
+      function paint(v) {
+        tape.style.width = (v / MAX * 100) + '%';
+        var o = Math.max(0, v - LIMIT);
+        over.style.width = (o / MAX * 100) + 'cqw';
+        val.textContent = fmt(v);
+        room.textContent = v >= LIMIT ? '$0' : fmt(LIMIT - v);
+        if (v > LIMIT) { stat.textContent = 'Over the limit'; stat.className = 'mt-1.5 inline-block rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white'; }
+        else { stat.textContent = 'Small supplier'; stat.className = 'mt-1.5 inline-block rounded-full bg-emerald-500 px-2.5 py-1 text-xs font-bold text-slate-950'; }
+        msg.textContent = v > LIMIT
+          ? 'Over the $30,000 limit by ' + fmt(v - LIMIT) + '. A small supplier who passes it has to register for GST/HST.'
+          : (v === LIMIT ? 'Exactly at $30,000. Still a small supplier, with no room left.' : fmt(LIMIT - v) + ' of room left before the $30,000 limit.');
+      }
+      r.addEventListener('input', function () { tape.style.transition = 'width .12s linear'; paint(+r.value); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { paint(+r.value); }); });
+    })();
+  </script>
+
 
   <script>
     const btn = document.getElementById('themeToggleBtn');

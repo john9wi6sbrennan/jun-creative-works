@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Canadian Freelancer Tax & $30k GST Tracker — Jun Creative Works</title>
+  <title>Canadian Freelancer Tax & $30k GST Tracker — Tapeline</title>
+  <meta name="description" content="Track your freelance income against the CRA $30,000 GST/HST small supplier limit, and estimate your income tax and self-employed CPP. Free, no sign-up needed." />
+  <link rel="canonical" href="https://juncreativeworks.com/tracker" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0B141C" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F3F6F8" media="(prefers-color-scheme: light)" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Tapeline" />
+  <meta property="og:title" content="Canadian Freelancer Tax &amp; $30k GST Tracker — Tapeline" />
+  <meta property="og:description" content="Track your freelance income against the CRA $30,000 GST/HST small supplier limit, and estimate your income tax and self-employed CPP. Free, no sign-up needed." />
+  <meta property="og:url" content="https://juncreativeworks.com/tracker" />
+  <meta name="twitter:card" content="summary" />
   <script>
     if (localStorage.getItem('jcw_theme') === 'light') {
       document.documentElement.classList.remove('dark');
@@ -13,19 +24,101 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
-    if (window.tailwind) tailwind.config = { darkMode: 'class' };
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: {
+        fontFamily: {
+          sans: ['Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          display: ['Bricolage Grotesque', 'Figtree', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        },
+        colors: {
+          slate: { 50:'#F3F6F8',100:'#E8EDF1',200:'#D5DDE4',300:'#B7C3CD',400:'#8797A5',500:'#5F7080',600:'#475766',700:'#33414E',800:'#1E2A35',900:'#121D27',950:'#0B141C' },
+          emerald: { 50:'#FFF9DB',100:'#FFF1AA',200:'#FDE57A',300:'#FBD94A',400:'#F8CF2C',500:'#F5C518',600:'#D9A90B',700:'#8A6A06',800:'#6B5206',900:'#4F3D07',950:'#2E2304' },
+          blue: { 300:'#A9CBFF',400:'#7CB7FF',500:'#5B9BF5',600:'#3F7FDB',700:'#2F63B0' }
+        }
+      } }
+    };
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style id="jcw-modern">
+    :root { --ease-out: cubic-bezier(.23,1,.32,1); --font-display: 'Bricolage Grotesque','Figtree',ui-sans-serif,system-ui,sans-serif; }
+    html { scroll-behavior: smooth; }
+    body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.025em; text-wrap: balance; }
+    :focus-visible { outline: 3px solid #121D27; outline-offset: 2px; }
+    .dark :focus-visible { outline-color: #F5C518; }
+    /* backdrop: ruler grid + warm glow, then grain */
+    body::before { content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+      background:
+        radial-gradient(52rem 30rem at 82% -6%, rgba(245,197,24,.20), transparent 62%),
+        linear-gradient(to right, rgba(15,23,42,.055) 1px, transparent 1px) 0 0/56px 56px,
+        linear-gradient(to bottom, rgba(15,23,42,.055) 1px, transparent 1px) 0 0/56px 56px;
+      -webkit-mask-image: linear-gradient(to bottom,#000 0,#000 50%,transparent 100%); mask-image: linear-gradient(to bottom,#000 0,#000 50%,transparent 100%); }
+    .dark body::before { background:
+        radial-gradient(52rem 30rem at 82% -6%, rgba(245,197,24,.15), transparent 62%),
+        linear-gradient(to right, rgba(148,163,184,.075) 1px, transparent 1px) 0 0/56px 56px,
+        linear-gradient(to bottom, rgba(148,163,184,.075) 1px, transparent 1px) 0 0/56px 56px; }
+    body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.05; mix-blend-mode:multiply; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+    .dark body::after { opacity:.07; mix-blend-mode:overlay; }
+    /* nav */
+    .nav-pill { background:rgba(255,255,255,.72); border:1px solid rgba(15,23,42,.08); box-shadow:0 10px 30px -14px rgba(15,23,42,.3); -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4); }
+    .dark .nav-pill { background:rgba(18,29,39,.62); border-color:rgba(255,255,255,.08); box-shadow:0 14px 40px -16px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05); }
+    .nav-bar { background:rgba(255,255,255,.78); border-color:rgba(15,23,42,.08); -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4); }
+    .dark .nav-bar { background:rgba(11,20,28,.72); border-color:rgba(255,255,255,.07); }
+    .nav-link { display:inline-flex; align-items:center; border-radius:9999px; padding:.45rem .85rem; color:#475766; transition:background-color .15s ease, color .15s ease; }
+    .nav-link:hover { background:rgba(15,23,42,.06); color:#121D27; }
+    .dark .nav-link { color:#B7C3CD; } .dark .nav-link:hover { background:rgba(255,255,255,.08); color:#fff; }
+    /* buttons */
+    .btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; background:#F5C518; color:#0B141C; font-weight:700; padding:.55rem 1.05rem; box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 8px 20px -8px rgba(245,197,24,.7); transition:transform .16s var(--ease-out), background-color .16s ease, box-shadow .2s ease; }
+    .btn-primary:hover { background:#F8CF2C; transform:translateY(-1px); }
+    .btn-primary:active { transform:scale(.97); }
+    .btn-primary svg { transition:transform .2s var(--ease-out); } .btn-primary:hover svg { transform:translateX(2px); }
+    .btn-ghost { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border-radius:9999px; border:1px solid rgba(15,23,42,.14); padding:.7rem 1.25rem; font-weight:600; color:#121D27; transition:transform .16s var(--ease-out), background-color .16s ease, border-color .16s ease; }
+    .btn-ghost:hover { background:rgba(15,23,42,.05); border-color:rgba(15,23,42,.28); }
+    .btn-ghost:active { transform:scale(.97); }
+    .dark .btn-ghost { border-color:rgba(255,255,255,.16); color:#fff; } .dark .btn-ghost:hover { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.3); }
+    /* cards */
+    .card { border-radius:1.25rem; border:1px solid rgba(15,23,42,.08); background:rgba(255,255,255,.82); box-shadow:0 1px 2px rgba(15,23,42,.04), 0 18px 40px -24px rgba(15,23,42,.3); transition:transform .22s var(--ease-out), border-color .2s ease, box-shadow .25s ease; }
+    .dark .card { background:linear-gradient(180deg, rgba(30,42,53,.6), rgba(18,29,39,.6)); border-color:rgba(255,255,255,.08); box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 24px 48px -28px rgba(0,0,0,.85); }
+    a.card:hover { transform:translateY(-2px); border-color:rgba(217,169,11,.6); }
+    .dark a.card:hover { border-color:rgba(245,197,24,.45); }
+    a.card:active { transform:translateY(0) scale(.995); }
+    .arrow { transition:transform .2s var(--ease-out); } a:hover > .arrow, a:hover .arrow { transform:translate(2px,-2px); }
+    .linkrow { background-image:linear-gradient(currentColor,currentColor); background-repeat:no-repeat; background-position:0 100%; background-size:0 2px; transition:background-size .25s var(--ease-out); }
+    .linkrow:hover, .linkrow:focus-visible { background-size:100% 2px; }
+    .chip { display:inline-flex; align-items:center; border-radius:9999px; border:1px solid rgba(15,23,42,.1); background:rgba(15,23,42,.04); padding:.25rem .7rem; font-size:.78rem; font-weight:600; color:#33414E; }
+    .dark .chip { border-color:rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#D5DDE4; }
+    .tick-rule { background-image:repeating-linear-gradient(to right,currentColor 0 1px,transparent 1px 10px); height:8px; opacity:.35; }
+    @keyframes rise { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+    .rise { animation:rise .75s var(--ease-out) both; animation-delay:var(--d,0s); }
+    /* light-mode contrast for yellow-as-text */
+    html:not(.dark) .text-emerald-600 { color:#8A6A06; }
+    html:not(.dark) .text-emerald-500 { color:#8A6A06; }
+    /* app polish */
+    [data-page="tracker"] main .rounded-2xl { border-radius:1.25rem; }
+    [data-page="tracker"] main .rounded-2xl.border { box-shadow:0 1px 2px rgba(15,23,42,.04), 0 16px 36px -26px rgba(15,23,42,.3); }
+    .dark [data-page="tracker"] main .rounded-2xl.border { box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 22px 44px -30px rgba(0,0,0,.9); }
+    [data-page="tracker"] main { font-variant-numeric:tabular-nums; }
+    [data-page="tracker"] main p[id^="kpi"].text-2xl { font-family:var(--font-display); font-weight:800; letter-spacing:-0.03em; font-size:1.75rem; }
+    [data-page="tracker"] button, [data-page="tracker"] select, [data-page="tracker"] input { transition:background-color .15s ease, border-color .15s ease, transform .15s var(--ease-out); }
+    [data-page="tracker"] button:active { transform:scale(.98); }
+    [data-page="tracker"] tbody tr { transition:background-color .15s ease; } [data-page="tracker"] tbody tr:hover { background:rgba(148,163,184,.08); }
+    @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+  </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
+<body data-page="tracker" class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors dark:bg-slate-950 dark:text-slate-100">
 
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+  <header class="sticky top-0 z-30 nav-bar border-b">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-3">
-        <a href="./" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm font-bold text-white dark:bg-emerald-500 dark:text-slate-950">J</a>
-        <div>
-          <h1 class="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">Canadian Freelancer Tax & $30k GST Tracker</h1>
+        <a href="/" class="flex items-center gap-2.5 font-display text-[17px] font-extrabold tracking-tight text-slate-900 dark:text-white"><span class="flex h-8 w-8 flex-none items-center justify-center rounded-[10px] bg-emerald-500 shadow-[inset_0_1px_0_rgba(255,255,255,.45)]" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 19V7M9.5 19v-6M14 19V7M18.5 19v-6"/></svg></span><span>Tapeline</span></a>
+        <span class="hidden h-7 w-px bg-slate-300 dark:bg-slate-700 sm:block" aria-hidden="true"></span>
+        <div class="hidden sm:block">
+          <h1 class="text-sm font-bold leading-tight tracking-tight text-slate-900 dark:text-white">Canadian Freelancer Tax & $30k GST Tracker</h1>
           <p class="text-xs text-slate-500 dark:text-slate-400">CRA Small-Supplier & Set-Aside Dashboard</p>
         </div>
       </div>
@@ -177,7 +270,14 @@
     <!-- Add Income Form + Ledger -->
     <section class="mt-6 grid gap-6 lg:grid-cols-3">
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
-        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Income Entry</h2>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Income Entry</h2>
+          <button type="button" id="aiImportBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" title="Pro: let your own AI read your invoices and fill these in">
+            <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l1.9 4.6 4.6 1.9-4.6 1.9L10 14.5l-1.9-4.6L3.5 8l4.6-1.9L10 1.5zm6 11l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>
+            Import with AI
+            <span class="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Pro</span>
+          </button>
+        </div>
         <form id="incomeForm" onsubmit="return false;" class="mt-4 space-y-3.5">
           <div>
             <label for="entryDate" class="block text-xs font-medium text-slate-600 dark:text-slate-400">Date earned</label>
@@ -368,6 +468,71 @@
       <a href="mailto:support@juncreativeworks.com?subject=Tracker%20feedback" class="hover:text-slate-700 dark:hover:text-slate-300">Feedback</a>
     </nav>
   </main>
+
+  <!-- Import with AI -->
+  <div id="aiImportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+    <div class="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 id="aiTitle" class="text-lg font-bold text-slate-900 dark:text-white">Import income with your AI</h3>
+          <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Use the AI you already have (Claude, ChatGPT, Gemini or another) to read your invoices and payout reports. Your files go only to your AI, never to us, and nothing is added until you review it.</p>
+        </div>
+        <button type="button" id="aiCloseBtn" aria-label="Close" class="text-lg leading-none text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <div id="aiProNote" class="mt-5 hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+        <p class="font-semibold">Import with AI is part of Pro</p>
+        <p class="mt-1 text-xs leading-relaxed">Pro is <strong>$9.99 CAD</strong> one-time for the first 20 founding members, then $19 CAD. It also adds exports and unlimited income entries. <a href="./pricing" class="font-semibold underline">Coming soon</a>. You can still add entries by hand with the form.</p>
+      </div>
+
+      <div id="aiStepPaste" class="mt-5 space-y-5">
+        <ol class="space-y-4 text-sm text-slate-700 dark:text-slate-300">
+          <li>
+            <p class="font-semibold text-slate-900 dark:text-white">1. Copy the prompt</p>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+              <button type="button" id="aiCopyBtn" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Copy prompt</button>
+              <button type="button" id="aiShowPromptBtn" class="rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">Show prompt</button>
+              <span id="aiCopyMsg" class="text-xs text-slate-500 dark:text-slate-400" aria-live="polite"></span>
+            </div>
+            <textarea id="aiPromptBox" readonly rows="8" class="mt-2 hidden w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-[11px] text-slate-700 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"></textarea>
+          </li>
+          <li>
+            <p class="font-semibold text-slate-900 dark:text-white">2. Open your AI, paste the prompt and attach your files</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Invoices, e-Transfer emails, Stripe or Square payout reports, bank statements: PDFs, screenshots or pasted text all work.</p>
+            <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
+              <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-3 py-1.5 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Claude ↗</a>
+              <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-3 py-1.5 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">ChatGPT ↗</a>
+              <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="rounded-full border border-slate-300 px-3 py-1.5 hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">Gemini ↗</a>
+            </div>
+          </li>
+          <li>
+            <label for="aiReply" class="font-semibold text-slate-900 dark:text-white">3. Paste your AI's reply here</label>
+            <textarea id="aiReply" rows="7" placeholder='[{"date": "2026-11-14", "amount": 650, "currency": "CAD", "source": "Gigs / Events", "client": "Smith wedding", "country": "CA", "tips": false}]' class="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-600"></textarea>
+          </li>
+        </ol>
+        <div class="flex justify-end">
+          <button type="button" id="aiReviewBtn" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Review entries</button>
+        </div>
+      </div>
+
+      <div id="aiStepReview" class="mt-5 hidden">
+        <p id="aiReviewSummary" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        <div class="mt-3 max-h-[50vh] overflow-y-auto rounded-xl border border-slate-200 px-3 dark:border-slate-800">
+          <table class="w-full text-left text-sm text-slate-700 dark:text-slate-300">
+            <thead class="sr-only"><tr><th>Import</th><th>Date</th><th>Client and source</th><th>Amount</th></tr></thead>
+            <tbody id="aiReviewBody"></tbody>
+          </table>
+        </div>
+        <p class="mt-2 text-[11px] leading-snug text-slate-400 dark:text-slate-500">Other currencies are converted at the Bank of Canada rate for each date. AI can misread documents, so check the amounts before you add them.</p>
+        <div class="mt-5 flex items-center justify-between">
+          <button type="button" id="aiBackBtn" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">← Back</button>
+          <button type="button" id="aiAddBtn" class="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">Add entries</button>
+        </div>
+      </div>
+
+      <p id="aiError" class="mt-3 hidden rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold leading-snug text-red-700 dark:bg-red-950/60 dark:text-red-300" role="alert"></p>
+    </div>
+  </div>
 
   <!-- Tax profile survey -->
   <div id="surveyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-labelledby="surveyQuestion">
@@ -1337,7 +1502,7 @@
         };
       }
 
-      function fileBase(r) { return `Jun Creative Works Tax Tracker ${r.taxYear} (${r.province})`; }
+      function fileBase(r) { return `Tapeline Tax Tracker ${r.taxYear} (${r.province})`; }
 
       function summaryRows(r) {
         const rows = [
@@ -1412,7 +1577,7 @@
           return ws;
         };
         const wb = X.utils.book_new();
-        const sumRows = [[`Jun Creative Works Tax Tracker - ${r.taxYear}`, ''], [`Generated ${r.generated}`, ''], ['', ''], ...summaryRows(r),
+        const sumRows = [[`Tapeline Tax Tracker - ${r.taxYear}`, ''], [`Generated ${r.generated}`, ''], ['', ''], ...summaryRows(r),
           ['', ''], ['Estimates only, not tax advice. Check figures with CRA or an accountant before filing.', '']];
         X.utils.book_append_sheet(wb, sheet(sumRows, [42, 22], [1], 3), 'Summary');
         X.utils.book_append_sheet(wb, sheet([['Date', 'Source', 'Client / Note', 'Gross (CAD)', 'GST taxable supply', 'Currency', 'Original amount', 'Country', 'Foreign tax (CAD)'],
@@ -1565,6 +1730,280 @@
       // ---------------------------------------------------------------
       // Tax profile survey: 8 questions, answers saved per tax year.
       // ---------------------------------------------------------------
+      // ---------- Import with AI ----------
+      // The user's own AI (Claude, ChatGPT, Gemini…) reads their invoices and replies with JSON.
+      // The tracker only reads that reply: no file and no AI key ever reaches our servers.
+      const AI_SOURCES = ['Gigs / Events', 'e-Transfer', 'Stripe', 'Cash / Busking', 'Tips (voluntary)', 'Deposit (future event)', 'Other'];
+      const AI_MAX_ROWS = 200;
+      const AI_PROMPT = [
+        'You are helping me log my freelance income in a Canadian tax tracker.',
+        'Read the invoices, receipts, payout reports or bank statements that I attach or paste below.',
+        'Find every payment I EARNED (money coming in to me). Skip expenses, refunds I paid out and transfers between my own accounts.',
+        '',
+        'Reply with ONLY a JSON array and nothing else, in exactly this shape:',
+        '[',
+        '  {"date": "YYYY-MM-DD", "amount": 275.00, "currency": "CAD", "source": "Gigs / Events", "client": "Short client name or note", "country": "CA", "tips": false}',
+        ']',
+        '',
+        'Rules:',
+        '- date: the day the work was done or invoiced (not the payout date, if both are shown).',
+        '- amount: the gross amount for that payment before platform fees, as a plain number with no currency sign or commas. Leave out any GST/HST that was charged on top.',
+        '- currency: the 3-letter code the payment was made in (CAD, USD, EUR, GBP…).',
+        `- source: exactly one of ${AI_SOURCES.map((s) => `"${s}"`).join(', ')}.`,
+        '- client: a short name or note, for example "Smith wedding". No addresses, phone numbers or account numbers.',
+        '- country: the 2-letter code of the country where I did the work (CA for Canada).',
+        '- tips: true only for voluntary tips.',
+        '- If you are unsure about a value, make your best guess and add "check": "a short reason" to that item.',
+        '',
+        'My documents:'
+      ].join('\n');
+
+      let aiRows = [];
+
+      // Pulls the JSON array out of an AI reply (code fences and chatty text around it are fine).
+      function extractAiArray(text) {
+        let t = String(text || '').trim();
+        const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fence) t = fence[1].trim();
+        const start = t.indexOf('[');
+        const end = t.lastIndexOf(']');
+        const objStart = t.indexOf('{');
+        let candidate = null;
+        if (start !== -1 && end > start && (objStart === -1 || start < objStart)) candidate = t.slice(start, end + 1);
+        else if (objStart !== -1) candidate = t.slice(objStart, t.lastIndexOf('}') + 1);
+        if (!candidate) throw new Error("Couldn't find a list of entries in that reply. Ask your AI to reply with only the JSON array.");
+        let data;
+        try { data = JSON.parse(candidate); } catch {
+          try { data = JSON.parse(candidate.replace(/,\s*([\]}])/g, '$1').replace(/[“”]/g, '"')); } catch {
+            throw new Error("That reply isn't valid JSON. Ask your AI to reply again with only the JSON array, then paste it here.");
+          }
+        }
+        if (!Array.isArray(data) && data && typeof data === 'object') {
+          const inner = Object.values(data).find((v) => Array.isArray(v));
+          data = inner || [data];
+        }
+        if (!Array.isArray(data) || !data.length) throw new Error('The reply has no entries in it.');
+        if (data.length > AI_MAX_ROWS) throw new Error(`That's ${data.length} entries. Import up to ${AI_MAX_ROWS} at a time.`);
+        return data;
+      }
+
+      function aiAmount(v) {
+        if (typeof v === 'number') return v;
+        const s = String(v ?? '').replace(/[^0-9.,-]/g, '');
+        // "1.234,56" (European) vs "1,234.56"
+        const norm = /,\d{1,2}$/.test(s) && s.indexOf('.') < s.lastIndexOf(',') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+        return parseFloat(norm);
+      }
+
+      function validDate(s) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+        const d = new Date(`${s}T00:00:00`);
+        return !isNaN(d) && ymd(d) === s;
+      }
+
+      // Turns one AI item into a row the preview can show. Never trusts the AI's text as HTML.
+      function normalizeAiItem(raw) {
+        const r = raw && typeof raw === 'object' ? raw : {};
+        const problems = [];
+        const date = String(r.date ?? r.entry_date ?? '').trim().slice(0, 10);
+        if (!validDate(date)) problems.push('date');
+        const amount = round2(aiAmount(r.amount ?? r.gross ?? r.gross_amount));
+        if (!(amount > 0)) problems.push('amount');
+        let currency = String(r.currency || 'CAD').trim().toUpperCase().slice(0, 3);
+        if (!FX_CURRENCIES.includes(currency)) problems.push(`currency ${currency}`);
+        const srcIn = String(r.source || '').trim().toLowerCase();
+        let source = AI_SOURCES.find((s) => s.toLowerCase() === srcIn) || AI_SOURCES.find((s) => srcIn && s.toLowerCase().startsWith(srcIn.split(/[\s/(]/)[0])) || 'Other';
+        const tips = r.tips === true || String(r.tips).toLowerCase() === 'true' || source === 'Tips (voluntary)';
+        if (tips) source = 'Tips (voluntary)';
+        let country = String(r.country || 'CA').trim().toUpperCase().slice(0, 2);
+        if (!COUNTRIES.some(([c]) => c === country)) country = 'ZZ';
+        const client = String(r.client ?? r.client_or_note ?? r.note ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+        const check = String(r.check || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+        return { date, amount, currency, source, client, country, taxable: !tips, check, problems };
+      }
+
+      function isDuplicate(row) {
+        return entries.some((e) => {
+          if (e.entry_date !== row.date) return false;
+          const cur = e.currency || 'CAD';
+          if (cur !== row.currency) return false;
+          const amt = cur === 'CAD' ? parseFloat(e.gross_amount) : parseFloat(e.original_amount);
+          return Math.abs((amt || 0) - row.amount) < 0.005;
+        });
+      }
+
+      function setAiStep(step) {
+        document.getElementById('aiProNote').classList.toggle('hidden', step !== 'pro');
+        document.getElementById('aiStepPaste').classList.toggle('hidden', step !== 'paste');
+        document.getElementById('aiStepReview').classList.toggle('hidden', step !== 'review');
+        document.getElementById('aiError').classList.add('hidden');
+      }
+      function showAiError(msg) {
+        const box = document.getElementById('aiError');
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      }
+      function openAiImport() {
+        hideError();
+        document.getElementById('aiPromptBox').value = AI_PROMPT;
+        document.getElementById('aiReply').value = '';
+        document.getElementById('aiCopyMsg').textContent = '';
+        aiRows = [];
+        setAiStep(isPro ? 'paste' : 'pro');
+        const m = document.getElementById('aiImportModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        document.getElementById(isPro ? 'aiCopyBtn' : 'aiCloseBtn').focus();
+      }
+      function closeAiImport() {
+        const m = document.getElementById('aiImportModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        document.getElementById('aiImportBtn').focus();
+      }
+      async function copyAiPrompt() {
+        const msg = document.getElementById('aiCopyMsg');
+        try {
+          await navigator.clipboard.writeText(AI_PROMPT);
+          msg.textContent = 'Copied. Paste it into your AI chat and attach your files.';
+        } catch {
+          const box = document.getElementById('aiPromptBox');
+          box.classList.remove('hidden');
+          box.select();
+          msg.textContent = 'Select the prompt above and copy it (Ctrl+C or ⌘C).';
+        }
+      }
+
+      function renderAiReview() {
+        const body = document.getElementById('aiReviewBody');
+        body.replaceChildren();
+        aiRows.forEach((row, i) => {
+          const tr = el('tr', 'border-t border-slate-100 align-top dark:border-slate-800');
+          const tdBox = el('td', 'py-2 pr-2');
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.className = 'h-4 w-4 accent-emerald-500';
+          box.checked = row.selected;
+          box.disabled = row.problems.length > 0;
+          box.dataset.aiRow = String(i);
+          box.setAttribute('aria-label', `Import entry ${i + 1}`);
+          tdBox.appendChild(box);
+          tr.appendChild(tdBox);
+          tr.appendChild(el('td', 'py-2 pr-3 whitespace-nowrap', row.date || '—'));
+          const what = el('td', 'py-2 pr-3');
+          what.appendChild(el('div', 'font-medium text-slate-900 dark:text-white', row.client || '(no note)'));
+          what.appendChild(el('div', 'text-[11px] text-slate-500 dark:text-slate-400', row.source + (row.country !== 'CA' ? ` · ${row.country}` : '')));
+          const notes = [];
+          if (row.problems.length) notes.push(['text-red-600 dark:text-red-400', `Can't import: check the ${row.problems.join(', ')}.`]);
+          if (row.duplicate) notes.push(['text-amber-700 dark:text-amber-400', 'Looks like an entry you already have (same date and amount).']);
+          if (row.check) notes.push(['text-amber-700 dark:text-amber-400', `AI note: ${row.check}`]);
+          notes.forEach(([cls, text]) => what.appendChild(el('div', `text-[11px] ${cls}`, text)));
+          tr.appendChild(what);
+          const amt = el('td', 'py-2 text-right whitespace-nowrap font-semibold', row.currency === 'CAD' ? fmt(row.amount) : `${row.amount.toFixed(2)} ${row.currency}`);
+          tr.appendChild(amt);
+          body.appendChild(tr);
+        });
+        updateAiCount();
+      }
+      function updateAiCount() {
+        const n = aiRows.filter((r) => r.selected).length;
+        const btn = document.getElementById('aiAddBtn');
+        btn.textContent = n === 1 ? 'Add 1 entry' : `Add ${n} entries`;
+        btn.disabled = n === 0;
+        const bad = aiRows.filter((r) => r.problems.length).length;
+        const dup = aiRows.filter((r) => r.duplicate).length;
+        const parts = [`${aiRows.length} found`];
+        if (dup) parts.push(`${dup} possible duplicate${dup === 1 ? '' : 's'} left unticked`);
+        if (bad) parts.push(`${bad} can't be imported`);
+        document.getElementById('aiReviewSummary').textContent = `${parts.join(' · ')}. Untick anything that isn't income.`;
+      }
+
+      function reviewAiReply() {
+        let items;
+        try { items = extractAiArray(document.getElementById('aiReply').value); } catch (err) { return showAiError(err.message); }
+        aiRows = items.map((raw) => {
+          const row = normalizeAiItem(raw);
+          row.duplicate = row.problems.length === 0 && isDuplicate(row);
+          row.selected = row.problems.length === 0 && !row.duplicate;
+          return row;
+        });
+        aiRows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        setAiStep('review');
+        renderAiReview();
+      }
+
+      async function addAiRows() {
+        if (!isPro) return setAiStep('pro');
+        const btn = document.getElementById('aiAddBtn');
+        const picked = aiRows.filter((r) => r.selected && !r.problems.length);
+        if (!picked.length) return;
+        btn.disabled = true;
+        btn.textContent = 'Adding…';
+        const skipped = [];
+        const records = [];
+        const usedByYear = {};
+        for (const row of picked) {
+          const year = parseInt(row.date.slice(0, 4), 10);
+          if (!(year in usedByYear)) usedByYear[year] = entriesInYear(year);
+          if (!isPro && usedByYear[year] >= FREE_ENTRY_LIMIT) { skipped.push(`${row.date}: free plan limit of ${FREE_ENTRY_LIMIT} for ${year}`); continue; }
+          let rate = 1;
+          if (row.currency !== 'CAD') {
+            try { ({ rate } = await getFxRate(row.currency, row.date)); } catch { skipped.push(`${row.date}: no Bank of Canada ${row.currency} rate, add it by hand`); continue; }
+          }
+          usedByYear[year] += 1;
+          records.push({
+            entry_date: row.date,
+            source: row.source,
+            client_or_note: row.client,
+            gross_amount: round2(row.amount * rate),
+            is_taxable_supply: row.taxable,
+            currency: row.currency,
+            original_amount: row.currency === 'CAD' ? null : row.amount,
+            fx_rate: row.currency === 'CAD' ? null : Math.round(rate * 1e6) / 1e6,
+            country: row.country !== 'CA' ? row.country : null,
+            foreign_tax_cad: 0
+          });
+        }
+        if (records.length) {
+          if (sb && currentUser) {
+            const { data, error } = await sb.from('income_entries').insert(records.map((r) => ({ ...r, user_id: currentUser.id }))).select();
+            if (error) {
+              btn.disabled = false;
+              updateAiCount();
+              return showAiError(error.hint === 'free_entry_limit' ? freeLimitMessage(parseInt(records[0].entry_date.slice(0, 4), 10)) : `Save failed: ${error.message}`);
+            }
+            entries = [...(data || []), ...entries];
+          } else {
+            const added = records.map((r) => ({ ...r, id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random()}` }));
+            entries = [...added, ...entries];
+            try { localStorage.setItem(LOCAL_KEY, JSON.stringify(entries)); } catch { /* storage may be full */ }
+          }
+          entries.sort((a, b) => (b.entry_date || '').localeCompare(a.entry_date || ''));
+        }
+        closeAiImport();
+        render();
+        const done = `Added ${records.length} ${records.length === 1 ? 'entry' : 'entries'} from your AI.`;
+        showNotice(skipped.length ? `${done} Skipped ${skipped.length}: ${skipped.join('; ')}.` : done);
+      }
+
+      function initAiImport() {
+        document.getElementById('aiImportBtn').addEventListener('click', openAiImport);
+        document.getElementById('aiCloseBtn').addEventListener('click', closeAiImport);
+        document.getElementById('aiImportModal').addEventListener('click', (e) => { if (e.target.id === 'aiImportModal') closeAiImport(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('aiImportModal').classList.contains('hidden')) closeAiImport(); });
+        document.getElementById('aiCopyBtn').addEventListener('click', copyAiPrompt);
+        document.getElementById('aiShowPromptBtn').addEventListener('click', () => document.getElementById('aiPromptBox').classList.toggle('hidden'));
+        document.getElementById('aiReviewBtn').addEventListener('click', reviewAiReply);
+        document.getElementById('aiBackBtn').addEventListener('click', () => setAiStep('paste'));
+        document.getElementById('aiAddBtn').addEventListener('click', addAiRows);
+        document.getElementById('aiReviewBody').addEventListener('change', (e) => {
+          const i = e.target.dataset.aiRow;
+          if (i === undefined) return;
+          aiRows[parseInt(i, 10)].selected = e.target.checked;
+          updateAiCount();
+        });
+      }
+
       const SURVEY_KEY = 'jcw_tax_tracker_survey_v1';
       const SURVEY_STEPS = 8;
       const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -2178,6 +2617,7 @@
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setExportMenu(false); });
         document.getElementById('closeNoticeBtn').addEventListener('click', hideNotice);
         document.getElementById('closeErrorBtn').addEventListener('click', hideError);
+        initAiImport();
 
         document.getElementById('taxYearSelect').addEventListener('change', () => {
           // Each tax year has its own profile; use that year's province if it was answered.

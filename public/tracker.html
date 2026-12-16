@@ -272,9 +272,10 @@
       <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-1">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">Add Income Entry</h2>
-          <button type="button" id="aiImportBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" title="Let your own AI read your invoices and fill these in">
+          <button type="button" id="aiImportBtn" class="inline-flex items-center gap-1.5 rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold text-slate-700 hover:border-emerald-500 hover:bg-emerald-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800" title="Pro: let your own AI read your invoices and fill these in">
             <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5l1.9 4.6 4.6 1.9-4.6 1.9L10 14.5l-1.9-4.6L3.5 8l4.6-1.9L10 1.5zm6 11l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1z"/></svg>
             Import with AI
+            <span class="rounded-full bg-amber-100 px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-amber-800 dark:bg-amber-900/60 dark:text-amber-200">Pro</span>
           </button>
         </div>
         <form id="incomeForm" onsubmit="return false;" class="mt-4 space-y-3.5">
@@ -477,6 +478,11 @@
           <p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">Use the AI you already have (Claude, ChatGPT, Gemini or another) to read your invoices and payout reports. Your files go only to your AI, never to us, and nothing is added until you review it.</p>
         </div>
         <button type="button" id="aiCloseBtn" aria-label="Close" class="text-lg leading-none text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <div id="aiProNote" class="mt-5 hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
+        <p class="font-semibold">Import with AI is part of Pro</p>
+        <p class="mt-1 text-xs leading-relaxed">Pro is <strong>$9.99 CAD</strong> one-time for the first 20 founding members, then $19 CAD. It also adds exports and unlimited income entries. <a href="./pricing" class="font-semibold underline">Coming soon</a>. You can still add entries by hand with the form.</p>
       </div>
 
       <div id="aiStepPaste" class="mt-5 space-y-5">
@@ -1827,6 +1833,7 @@
       }
 
       function setAiStep(step) {
+        document.getElementById('aiProNote').classList.toggle('hidden', step !== 'pro');
         document.getElementById('aiStepPaste').classList.toggle('hidden', step !== 'paste');
         document.getElementById('aiStepReview').classList.toggle('hidden', step !== 'review');
         document.getElementById('aiError').classList.add('hidden');
@@ -1842,11 +1849,11 @@
         document.getElementById('aiReply').value = '';
         document.getElementById('aiCopyMsg').textContent = '';
         aiRows = [];
-        setAiStep('paste');
+        setAiStep(isPro ? 'paste' : 'pro');
         const m = document.getElementById('aiImportModal');
         m.classList.remove('hidden');
         m.classList.add('flex');
-        document.getElementById('aiCopyBtn').focus();
+        document.getElementById(isPro ? 'aiCopyBtn' : 'aiCloseBtn').focus();
       }
       function closeAiImport() {
         const m = document.getElementById('aiImportModal');
@@ -1926,6 +1933,7 @@
       }
 
       async function addAiRows() {
+        if (!isPro) return setAiStep('pro');
         const btn = document.getElementById('aiAddBtn');
         const picked = aiRows.filter((r) => r.selected && !r.problems.length);
         if (!picked.length) return;
